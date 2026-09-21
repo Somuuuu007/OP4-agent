@@ -9,3 +9,9 @@ venv/
 
 # generated viewer (embeds the challenge data; rebuild with tools/viewer/build_viewer.py)
 tools/viewer/viewer.html
+
+# Matt Pocock skills: third-party tooling, not part of the solution.
+# .claude/skills holds absolute-path links that break on other machines.
+# Reinstall with: npx skills@latest add mattpocock/skills  (versions pinned in skills-lock.json)
+.agents/
+.claude/skills/
