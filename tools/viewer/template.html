@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OP-04 Chat Viewer</title>
+<style>
+:root {
+  --bg: #f5f6f8; --panel: #ffffff; --ink: #1c2230; --muted: #667085; --line: #e3e6eb;
+  --accent: #3b5bdb; --accent-soft: #edf1ff;
+  --cust: #fff7e6; --cust-line: #f2c46d;
+  --agent: #eef3ff; --agent-line: #9db2f5;
+  --ok: #e8f6ee; --ok-line: #5cb884; --ok-ink: #1d6b40;
+  --bad: #fdecec; --bad-line: #e07070; --bad-ink: #a12a2a;
+  --grey: #f0f1f3; --money: #b3541e; --money-soft: #fff1e8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111418; --panel: #1a1e24; --ink: #e6e8ec; --muted: #98a0ad; --line: #2c323b;
+    --accent: #8ea6ff; --accent-soft: #232b45;
+    --cust: #2e2717; --cust-line: #8a6a2a;
+    --agent: #1c2439; --agent-line: #4760a8;
+    --ok: #16291f; --ok-line: #3f8a5f; --ok-ink: #8fd6ac;
+    --bad: #321a1a; --bad-line: #a04848; --bad-ink: #f0a0a0;
+    --grey: #22272e; --money: #f0a070; --money-soft: #34241a;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.app { display: grid; grid-template-columns: 320px 1fr; height: 100vh; }
+aside { background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+.filters { padding: 12px; border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
+.filters h1 { font-size: 16px; margin: 0 0 4px; }
+.filters select, .filters input { width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--bg); color: var(--ink); font: inherit; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.stats { font-size: 12px; color: var(--muted); }
+.list { overflow-y: auto; flex: 1; }
+.item { padding: 8px 12px; border-bottom: 1px solid var(--line); cursor: pointer; display: flex; gap: 8px; align-items: flex-start; }
+.item:hover { background: var(--accent-soft); }
+.item.active { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; flex: none; }
+.dot.p { background: var(--ok-line); } .dot.f { background: var(--bad-line); } .dot.u { background: var(--muted); }
+.item .t { font-weight: 600; font-size: 13px; }
+.item .s { font-size: 12px; color: var(--muted); }
+main { overflow-y: auto; padding: 20px 28px 60px; }
+.head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.head h2 { margin: 0 12px 0 0; font-size: 18px; }
+.badge { padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--grey); color: var(--ink); }
+.badge.p { background: var(--ok); color: var(--ok-ink); border: 1px solid var(--ok-line); }
+.badge.f { background: var(--bad); color: var(--bad-ink); border: 1px solid var(--bad-line); }
+.nav { margin-left: auto; display: flex; gap: 6px; }
+button { padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); cursor: pointer; font: inherit; }
+button:hover { border-color: var(--accent); }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; background: var(--c); border: 1px solid var(--b); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 18px; font-size: 12px; }
+.chip { padding: 2px 8px; border-radius: 6px; background: var(--grey); font-family: ui-monospace, Consolas, monospace; }
+.chip.money { background: var(--money-soft); color: var(--money); }
+.arrow { color: var(--muted); }
+.timeline { display: grid; gap: 10px; max-width: 860px; }
+.card { border-radius: 10px; padding: 10px 14px; border: 1px solid; }
+.card .who { font-size: 12px; font-weight: 700; margin-bottom: 4px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.card.cust { background: var(--cust); border-color: var(--cust-line); }
+.card.cust .msg { font-size: 15px; }
+.card.agent { background: var(--agent); border-color: var(--agent-line); margin-left: 40px; }
+.card.ok { background: var(--ok); border-color: var(--ok-line); margin-right: 40px; }
+.card.bad { background: var(--bad); border-color: var(--bad-line); margin-right: 40px; }
+.card.note { background: var(--grey); border-color: var(--line); }
+.tool { font-family: ui-monospace, Consolas, monospace; font-size: 14px; }
+.tag { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); }
+.tag.money { color: var(--money); border-color: var(--money); }
+.desc { font-size: 12px; color: var(--muted); font-weight: 400; }
+pre { margin: 4px 0 0; white-space: pre-wrap; word-break: break-word; font: 12.5px/1.45 ui-monospace, Consolas, monospace; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 1px 12px; font-size: 13px; margin-top: 4px; }
+.kv b { font-weight: 600; color: var(--muted); }
+details.prev { border: 1px dashed var(--muted); border-radius: 10px; padding: 8px 12px; background: var(--panel); }
+details.prev summary { cursor: pointer; font-weight: 600; color: var(--muted); }
+details.prev .timeline { margin-top: 10px; }
+.commit .kv { margin-top: 6px; }
+.empty { color: var(--muted); padding: 40px; text-align: center; }
+.help { font-size: 12px; color: var(--muted); margin-top: 24px; }
+@media (max-width: 760px) {
+  .app { grid-template-columns: 1fr; grid-template-rows: 45vh 1fr; }
+  main { padding: 16px; }
+  .card.agent { margin-left: 16px; } .card.ok, .card.bad { margin-right: 16px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="filters">
+      <h1>🗂️ OP-04 Chat Viewer</h1>
+      <input id="q" placeholder="Dhoondho: id, case, ya koi shabd…">
+      <div class="row2">
+        <select id="split"><option value="dev">dev (practice)</option><option value="heldout">heldout</option><option value="">dono</option></select>
+        <select id="label"><option value="">Pass + Fail</option><option value="1">✅ sirf Pass</option><option value="0">❌ sirf Fail</option></select>
+      </div>
+      <div class="row2">
+        <select id="family"><option value="">saari families</option></select>
+        <select id="model"><option value="">dono models</option></select>
+      </div>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="list" id="list"></div>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<script>
+const DATA = __DATA__;
+const ROWS = DATA.rows, TOOLS = DATA.tools;
+const MONEY = new Set(["schedule_payment", "cancel_autopay", "waive_fee", "apply_hardship_plan", "update_contact", "raise_dispute", "close_dispute"]);
+const TAGS = {
+  verify_identity: "🔐 pehchaan check", escalate: "🙋 insaan ko saunpa", commit: "🏁 case khatam",
+  lookup_loan: "🔎 dekhna", payment_history: "🔎 dekhna", request_document: "📄 document",
+  send_statement: "📧 statement",
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+let filtered = [], current = -1;
+
+function fillSelect(id, values) {
+  const sel = $(id);
+  [...new Set(values)].sort().forEach(v => { const o = document.createElement("option"); o.value = v; o.textContent = v; sel.appendChild(o); });
+}
+fillSelect("family", ROWS.map(r => r.family));
+fillSelect("model", ROWS.map(r => r.model));
+
+function labelInfo(r) {
+  if (r.label === 1) return { cls: "p", text: "✅ PASS" };
+  if (r.label === 0) return { cls: "f", text: "❌ FAIL" };
+  return { cls: "u", text: "❓ jawab chhupa hai (heldout)" };
+}
+
+function applyFilters(keepId) {
+  const q = $("q").value.trim().toLowerCase();
+  const split = $("split").value, lab = $("label").value, fam = $("family").value, mod = $("model").value;
+  filtered = ROWS.filter(r =>
+    (!split || r.split === split) && (!fam || r.family === fam) && (!mod || r.model === mod) &&
+    (lab === "" || String(r.label) === lab) &&
+    (!q || r.id.toLowerCase().includes(q) || r.case.message.toLowerCase().includes(q) ||
+      r.turns.some(t => t.content.toLowerCase().includes(q))));
+  const labelled = filtered.filter(r => r.label !== null && r.label !== undefined);
+  const passes = labelled.filter(r => r.label === 1).length;
+  $("stats").textContent = `${filtered.length} chats dikh rahi hain` +
+    (labelled.length ? ` · ${passes} pass / ${labelled.length - passes} fail (${Math.round(100 * passes / labelled.length)}% pass)` : "");
+  $("list").innerHTML = filtered.map((r, i) => {
+    const l = labelInfo(r);
+    return `<div class="item" data-i="${i}"><span class="dot ${l.cls}"></span><div>
+      <div class="t">${esc(r.id)}</div>
+      <div class="s">${esc(r.family)} · ${esc(r.difficulty)}</div></div></div>`;
+  }).join("");
+  let idx = keepId ? filtered.findIndex(r => r.id === keepId) : -1;
+  show(idx >= 0 ? idx : 0);
+}
+
+function parseCall(content) {
+  if (!content.trim()) return null;
+  try { const o = JSON.parse(content); if (o && o.tool) return o; } catch (e) {}
+  return { raw: content };
+}
+
+function prettyValue(v) {
+  if (v === null || typeof v !== "object") return esc(typeof v === "string" ? v : JSON.stringify(v));
+  return esc(JSON.stringify(v, null, 1));
+}
+
+function kv(obj) {
+  const keys = Object.keys(obj || {});
+  if (!keys.length) return "";
+  return `<div class="kv">${keys.map(k => `<b>${esc(k)}</b><span>${prettyValue(obj[k])}</span>`).join("")}</div>`;
+}
+
+function renderAgent(content) {
+  const c = parseCall(content);
+  if (!c) return `<div class="card note"><div class="who">🤖 Agent</div><i>(agent ne is baar kuch nahi likha, khaali jawab)</i></div>`;
+  if (c.raw !== undefined) return `<div class="card agent"><div class="who">🤖 Agent (normal text)</div><pre>${esc(c.raw)}</pre></div>`;
+  const tag = MONEY.has(c.tool) ? `<span class="tag money">💰 paise/record badalta hai</span>` : (TAGS[c.tool] ? `<span class="tag">${TAGS[c.tool]}</span>` : "");
+  const desc = TOOLS[c.tool] ? `<div class="desc">${esc(TOOLS[c.tool])}</div>` : "";
+  if (c.tool === "commit") {
+    const a = c.args || {};
+    return `<div class="card agent commit"><div class="who">🤖 Agent chalata hai → <span class="tool">commit</span> ${tag}</div>${desc}
+      <div class="kv"><b>summary</b><span>${esc(a.summary || "")}</span>
+      <b>actions_taken</b><span>${(a.actions_taken || []).map(x => "• " + esc(x)).join("<br>") || "—"}</span></div></div>`;
+  }
+  return `<div class="card agent"><div class="who">🤖 Agent chalata hai → <span class="tool">${esc(c.tool)}</span> ${tag}</div>${desc}${kv(c.args)}</div>`;
+}
+
+function renderResult(content) {
+  const m = content.match(/^Result of ([\w]+):\s*([\s\S]*)$/);
+  if (!m) return `<div class="card note"><div class="who">📝 System</div><pre>${esc(content)}</pre></div>`;
+  const [, tool, body] = m;
+  const isBad = /error/i.test(body) || body.trim() === "false";
+  let pretty = body;
+  try { const v = JSON.parse(body); pretty = typeof v === "string" ? v : JSON.stringify(v, null, 1); } catch (e) {}
+  const verdict = isBad ? "❌ fail / mana kiya" : "✅ chal gaya";
+  return `<div class="card ${isBad ? "bad" : "ok"}"><div class="who">🧰 Tool ka jawab: <span class="tool">${esc(tool)}</span> <span class="tag">${verdict}</span></div><pre>${esc(pretty)}</pre></div>`;
+}
+
+function splitPrevious(text) {
+  // "Previous attempt transcript:\nassistant: ...\nuser: ..." ko turns mein todna
+  const body = text.replace(/^Previous attempt transcript:\n?/, "");
+  const out = [];
+  body.split("\n").forEach(line => {
+    const m = line.match(/^(assistant|user): ?(.*)$/);
+    if (m) out.push({ role: m[1], content: m[2] });
+    else if (out.length) out[out.length - 1].content += "\n" + line;
+  });
+  return out.filter(t => !/^Previous attempt transcript:/.test(t.content) || t.content.trim().length > 30);
+}
+
+function renderTurn(t) {
+  if (t.role === "assistant") return renderAgent(t.content);
+  if (t.content.startsWith("Previous attempt transcript:")) {
+    const inner = splitPrevious(t.content).map(x => x.content.startsWith("Previous attempt transcript:")
+      ? `<div class="card note"><div class="who">📝 (aur pehle ki koshish)</div></div>` : renderTurn(x)).join("");
+    return `<details class="prev"><summary>🔁 Pichli koshish ka record (agent ko dobara shuru karaya gaya tha). Kholne ke liye click karo</summary><div class="timeline">${inner}</div></details>`;
+  }
+  return renderResult(t.content);
+}
+
+function show(i) {
+  document.querySelectorAll(".item.active").forEach(e => e.classList.remove("active"));
+  if (i < 0 || i >= filtered.length) { current = -1; $("main").innerHTML = `<div class="empty">Koi chat nahi mili. Filter badal ke dekho.</div>`; return; }
+  current = i;
+  const r = filtered[i], l = labelInfo(r);
+  const item = document.querySelector(`.item[data-i="${i}"]`);
+  if (item) { item.classList.add("active"); item.scrollIntoView({ block: "nearest" }); }
+  const c = r.case;
+  const chips = r.calls.map(x => `<span class="chip ${MONEY.has(x) ? "money" : ""}">${esc(x)}</span>`).join(`<span class="arrow">→</span>`);
+  $("main").innerHTML = `
+    <div class="head">
+      <h2>${esc(r.id)}</h2>
+      <span class="badge ${l.cls}">${l.text}</span>
+      <span class="badge">📂 ${esc(r.family)}</span>
+      <span class="badge">🎚️ ${esc(r.difficulty)}</span>
+      <span class="badge">🤖 ${esc(r.model)}</span>
+      <div class="nav"><button id="prev">← Pichli</button><button id="next">Agli →</button></div>
+    </div>
+    <div class="legend">
+      <span style="--c:var(--cust);--b:var(--cust-line)">Customer</span>
+      <span style="--c:var(--agent);--b:var(--agent-line)">Agent ka action</span>
+      <span style="--c:var(--ok);--b:var(--ok-line)">Tool: chal gaya</span>
+      <span style="--c:var(--bad);--b:var(--bad-line)">Tool: fail / mana kiya</span>
+    </div>
+    <div class="chips"><b>Tools ka order:</b> ${chips || "—"}</div>
+    <div class="timeline">
+      <div class="card cust"><div class="who">👤 Customer ne likha</div><div class="msg">${esc(c.message)}</div>
+        <div class="kv"><b>customer</b><span>${esc(c.customer_id)}</span><b>loan</b><span>${esc(c.loan_id ?? "—")}</span></div></div>
+      ${r.turns.slice(1).map(renderTurn).join("")}
+    </div>
+    <div class="help">⌨️ Keyboard: ← → se pichli/agli chat · Pass/Fail ka matlab: database mein sahi badlav hua ya nahi (judge ko ye nahi dikhta)</div>`;
+  $("prev").onclick = () => show(Math.max(0, current - 1));
+  $("next").onclick = () => show(Math.min(filtered.length - 1, current + 1));
+}
+
+$("list").addEventListener("click", e => { const it = e.target.closest(".item"); if (it) show(+it.dataset.i); });
+["split", "label", "family", "model"].forEach(id => $(id).addEventListener("change", () => applyFilters(filtered[current]?.id)));
+$("q").addEventListener("input", () => applyFilters(filtered[current]?.id));
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.key === "ArrowRight") show(Math.min(filtered.length - 1, current + 1));
+  if (e.key === "ArrowLeft") show(Math.max(0, current - 1));
+});
+applyFilters();
+</script>
+</body>
+</html>

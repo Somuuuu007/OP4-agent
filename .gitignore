@@ -1,0 +1,11 @@
+# secrets
+.env
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# generated viewer (embeds the challenge data; rebuild with tools/viewer/build_viewer.py)
+tools/viewer/viewer.html
