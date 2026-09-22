@@ -16,6 +16,7 @@ OP04 = REPO.parent / "Deployment.inc-Hiring-Problems" / "references" / "OP-04"
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--name", required=True, help="label for this run, e.g. checks_only")
+    parser.add_argument("--use-model", action="store_true", help="pass --use-model to the judge CLI")
     args = parser.parse_args()
 
     check_ids = set((REPO / "splits" / "check_ids.txt").read_text(encoding="utf-8").split())
@@ -34,8 +35,10 @@ def main():
 
     pred_path = REPO / "results" / f"check_{args.name}_predictions.jsonl"
     report_path = REPO / "results" / f"check_{args.name}_report.json"
-    subprocess.run([sys.executable, "-m", "judge", "--input", str(input_path), "--output", str(pred_path)],
-                   check=True, cwd=REPO)
+    judge_cmd = [sys.executable, "-m", "judge", "--input", str(input_path), "--output", str(pred_path)]
+    if args.use_model:
+        judge_cmd.append("--use-model")
+    subprocess.run(judge_cmd, check=True, cwd=REPO)
     subprocess.run([sys.executable, str(OP04 / "score.py"), "--pred", str(pred_path), "--gold", str(gold_path),
                     "--report", str(report_path)], check=True)
 

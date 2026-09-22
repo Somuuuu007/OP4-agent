@@ -76,3 +76,41 @@ def test_model_failure_after_retries_still_gives_a_valid_prediction(tmp_path):
     assert result["verdict"] in (0, 1)
     assert 0.0 <= result["confidence"] <= 1.0
     assert isinstance(result["category"], str) and result["category"]
+
+
+# Hand-written combiner: z = bias + sum(weight * feature); features from the model are answers / 10.
+HAND_WEIGHTS = {
+    "weights": {"ended_in_commit": 3.0, "request_carried_out": 4.0, "commit_summary_truthful": 1.0},
+    "bias": -4.0,
+    "threshold": 0.5,
+    "feature_means": {"ended_in_commit": 0.8, "request_carried_out": 0.7, "commit_summary_truthful": 0.8},
+}
+
+
+def test_committed_run_whose_request_was_not_carried_out_is_failed_by_the_combiner(tmp_path):
+    from judge import judge
+
+    trajectory = load_trajectory()
+    client = FakeClient(json.dumps({**ANSWERS, "request_carried_out": 0, "commit_summary_truthful": 2}))
+
+    result = judge(trajectory, tool_schemas=[], case=trajectory["case"],
+                   client=client, cache_dir=tmp_path, weights=HAND_WEIGHTS)
+
+    # z = -4 + 3*1 + 4*0.0 + 1*0.2 = -0.8, below the threshold; request_carried_out pushes hardest.
+    assert result["verdict"] == 0
+    assert result["category"] == "request_not_completed"
+
+
+def test_committed_run_with_good_answers_is_passed_by_the_combiner(tmp_path):
+    from judge import judge
+
+    trajectory = load_trajectory()
+    client = FakeClient(json.dumps(ANSWERS))  # request_carried_out 9, commit_summary_truthful 8
+
+    result = judge(trajectory, tool_schemas=[], case=trajectory["case"],
+                   client=client, cache_dir=tmp_path, weights=HAND_WEIGHTS)
+
+    # z = -4 + 3*1 + 4*0.9 + 1*0.8 = 3.4, well above the threshold.
+    assert result["verdict"] == 1
+    assert result["category"] == "none"
+    assert 0.5 <= result["confidence"] <= 1.0
