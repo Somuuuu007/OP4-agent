@@ -628,3 +628,24 @@ scratch): ask about specific policy triggers instead of the two near-constant qu
   split, so the check split was not used. The experiment ran on a branch
   (`exp/targeted-questions`) that was deleted; `main` never changed. The 483 raw answers stay in
   `results/model_cache/`.
+
+## 2026-09-22: Stating code-checked facts to the model (tried on a branch, rejected)
+
+Idea (also from my earlier Jev experiment, re-implemented here): add a "Facts checked by code" block
+after the trajectory, so the model does not have to work them out: identity verified (and failed
+attempts), money actions that succeeded or were refused, loan status from `lookup_loan`, whether
+the agent escalated, whether it ended with commit. Loan age was left out: no trajectory states
+today's date, so code cannot compute it exactly either. Built test-first on branch
+`exp/facts-in-prompt` (a test checked the prompt carries the facts for `c_0135#r0`).
+
+| Tuning-split CV | Current judge | Facts in prompt |
+|---|---|---|
+| Balanced accuracy | 0.8318 | 0.8241 |
+| Log-loss | 0.3830 | 0.3862 |
+| Avg input / output tokens | 660 / 72 | 705 / 74 |
+
+- Slightly worse on both. These facts already reach the combiner as deterministic features, so
+  telling the model adds no new information; its answers move closer to what the checks already
+  say, and the combiner loses an independent view.
+- Rejected on the tuning split; check split not used. Branch deleted, `main` unchanged. The 480
+  raw answers stay in `results/model_cache/` ($0.155).
