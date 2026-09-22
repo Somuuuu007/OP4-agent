@@ -554,3 +554,48 @@ tuning trajectories.
 No pattern met the rule, so the judge is unchanged. The remaining false passes are mostly cases
 where the labelled outcome differs from what the policy text suggests, or where the model misses a
 must-escalate trigger. Fixing them one by one would fit the tuning cases rather than the task.
+
+## 2026-09-22: Jev (TypeSafe decision model), tried and dropped
+
+Jev returns typed answers with probabilities instead of text, which suited the confidence problem.
+It is reachable with the existing OpenRouter key through OpenRouter's `/api/v1/systemone` endpoint
+(not the chat endpoint), model `jev-1.13`, reported as `typesafe/jev-1.13-20260917`. The six
+questions were asked as yes/no ("noul") questions with the same policy excerpt and trajectory, and
+the probabilities (× 10) went into the same features and fit. Tuning-split CV only; the check split
+was not used. A throwaway script did the runs; it was deleted afterwards and the judge was never
+changed.
+
+| | gpt-5-mini (current) | Jev, 6 questions | Jev, 3 questions |
+|---|---|---|---|
+| Tuning CV balanced accuracy | 0.8318 | 0.8410 | 0.8392 |
+| Tuning CV log-loss | 0.3830 | 0.3671 | 0.3716 |
+| Avg input tokens | 660 | 940 | 866 |
+| Avg output tokens | 72 | 120 | 63 |
+| Cost of 480 runs | $0.158 | $0.019 | $0.018 |
+| Failed calls | 0 | 0 | 0 |
+
+- Jev scored slightly better on the tuning split and was about 8x cheaper in dollars.
+- It breaks the input budget (774 tokens per trajectory): Jev counts the same text as about 35% more
+  tokens (for example 1,014 against 722 for one trajectory). Dropping three questions saved only
+  ~74 tokens; the policy excerpt plus the trajectory alone is about 800 of Jev's tokens.
+- The only remaining lever was removing the policy text from what Jev sees, which would weaken the
+  judge to meet the budget. Not tried.
+- Eligibility was also unclear: a closed model of unknown size, not in a named mini/nano/Flash/Haiku
+  tier.
+- Decision: drop Jev and keep `gpt-5-mini`. The cost bar is stated in tokens, and a judge over it
+  cannot qualify however cheap it is in dollars. Raw replies are kept in `results/model_cache_jev/`.
+
+## 2026-09-22: Asking gpt-5-mini for percentages instead of 0-10 (10-trajectory probe, dropped)
+
+`gpt-5-mini` does not return logprobs on OpenRouter (nor do `gpt-5.4-nano`, `gpt-4.1-mini/nano` or
+`gemini-3.1-flash-lite`; `gpt-4o-mini`, Mistral Small, Gemma 4 and Qwen 3.7 Flash do). The probe
+changed only the answer instruction to "your probability, as an integer percentage from 0 to 100",
+on 10 seeded tuning trajectories, from a scratch script outside the repo.
+
+- 16 of 60 answers fell strictly between 5 and 95, but nearly all were 10 or 90; only one was 50.
+  The model stays near-certain on either scale.
+- It exposed a scale bug: the `escalation_correct` question says "10 if no escalation was needed",
+  and on the 0-100 scale the model answered 10, which now reads as "no".
+- Average input 623 tokens.
+- Dropped: too little graded signal to expect a real confidence gain for another 480-run. The
+  judge was not changed.
