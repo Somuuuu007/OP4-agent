@@ -28,6 +28,9 @@ def main():
     parser.add_argument("-n", type=int, default=10, help="how many tuning trajectories")
     parser.add_argument("--all-dev", action="store_true", help="run every dev trajectory instead")
     parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument("--model", default=None, help="OpenRouter model id (default: judge.openrouter.MODEL)")
+    parser.add_argument("--cache-dir", default=str(CACHE))
+    parser.add_argument("--reasoning", default=None, help="reasoning effort (default: judge.openrouter.REASONING_EFFORT)")
     args = parser.parse_args()
 
     rows = [json.loads(line) for line in open(DEV, encoding="utf-8")]
@@ -36,12 +39,14 @@ def main():
         sample = set(random.Random(SEED).sample(tuning, args.n))
         rows = [r for r in rows if r["id"] in sample]
 
-    client = OpenRouterClient()
+    client_args = {k: v for k, v in (("model", args.model), ("reasoning_effort", args.reasoning)) if v}
+    client = OpenRouterClient(**client_args)
+    cache = Path(args.cache_dir)
 
     def run(row):
         trajectory = row["trajectory"]
         try:
-            ask_model(trajectory, trajectory["case"], client=client, cache_dir=CACHE)
+            ask_model(trajectory, trajectory["case"], client=client, cache_dir=cache)
             return None
         except ModelUnavailable as e:
             return f"{row['id']}: {e}"
@@ -53,7 +58,7 @@ def main():
     for row in rows:
         case = row["trajectory"]["case"]
         prompt_hash = hashlib.sha256(build_prompt(row["trajectory"], case).encode("utf-8")).hexdigest()
-        path = CACHE / f"{case['case_id']}_{prompt_hash[:16]}.json"
+        path = cache / f"{case['case_id']}_{prompt_hash[:16]}.json"
         if path.exists():
             record = json.loads(path.read_text(encoding="utf-8"))
             records.append(record)

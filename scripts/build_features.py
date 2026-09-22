@@ -3,6 +3,7 @@
 Uses only the cache: a missing answer is an error rather than a paid call.
 Writes results/.work/features_tuning.jsonl and features_check.jsonl (gitignored: they hold labels).
 """
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -24,13 +25,17 @@ class CacheOnly:
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--cache-dir", default=str(CACHE))
+    parser.add_argument("--suffix", default="", help="added to the output file names, e.g. _nano")
+    args = parser.parse_args()
     splits = {name: set((REPO / "splits" / f"{name}_ids.txt").read_text(encoding="utf-8").split())
               for name in ("tuning", "check")}
     out = {name: [] for name in splits}
     for line in open(DEV, encoding="utf-8"):
         row = json.loads(line)
         trajectory = row["trajectory"]
-        answers = ask_model(trajectory, trajectory["case"], client=CacheOnly(), cache_dir=CACHE)
+        answers = ask_model(trajectory, trajectory["case"], client=CacheOnly(), cache_dir=args.cache_dir)
         record = {
             "id": row["id"],
             "case_id": trajectory["case"]["case_id"],
@@ -45,7 +50,7 @@ def main():
     work = REPO / "results" / ".work"
     work.mkdir(parents=True, exist_ok=True)
     for name, records in out.items():
-        path = work / f"features_{name}.jsonl"
+        path = work / f"features_{name}{args.suffix}.jsonl"
         path.write_text("".join(json.dumps(r) + "\n" for r in records), encoding="utf-8", newline="\n")
         print(f"{name}: {len(records)} rows -> {path.relative_to(REPO)}")
 

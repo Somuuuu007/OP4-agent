@@ -335,3 +335,42 @@ selects the same runs. On the tuning split it flagged 10 runs:
   and its calibration is poor (ECE 0.31). The hard fail caught 2 runs; most injected-family fails
   are not flagged by the model at all.
 - Answers came from the cache (480 files, no new calls).
+
+## 2026-09-22: Trying cheaper models (gpt-5.4-nano, DeepSeek V4 Flash 0731)
+
+Question: can a cheaper model give the same judge quality? Same prompt, all 480 dev trajectories,
+a separate cache per model (`results/model_cache_nano/`, `results/model_cache_deepseek/`), refit
+on the tuning split, compared on the tuning split's case-grouped cross-validation only. The check
+split was not used, so it stays clean for the final measurement.
+
+- Reasoning effort matters. `minimal` still spent hidden reasoning tokens on nano (99-246 per
+  call) and made DeepSeek hit the 500-token cap with an empty reply. Both runs below use `none`
+  (0 reasoning tokens). `gpt-5-mini` stays on `minimal`, as before.
+- The client and scripts gained `--model`, `--reasoning` and `--cache-dir` options for this.
+
+| | gpt-5-mini | gpt-5.4-nano | DeepSeek V4 Flash 0731 |
+|---|---|---|---|
+| OpenRouter id / snapshot | `openai/gpt-5-mini` → `gpt-5-mini-2025-08-07` | `openai/gpt-5.4-nano` → `-20260317` | `deepseek/deepseek-v4-flash-0731` → `-20260731` |
+| Price $/M in / out (OpenRouter, 2026-09-22) | 0.25 / 2.00 (pinned in MODELS.md) | 0.20 / 1.25 | 0.04 / 0.64 (screenshot showed 0.03 / 1.00; prices move) |
+| Avg input / output tokens | 660 / 72 | 660 / 66 | 685 / 69 |
+| Cost per trajectory (measured) | $0.000309 | $0.000214 | $0.000079 |
+| Cost of the 480-run | $0.148 | $0.103 | $0.038 |
+| Failed calls | 0 | 0 | 0 |
+| Tuning CV balanced accuracy | **0.7912** | 0.7794 | 0.7878 |
+| Tuning CV log-loss | **0.4009** | 0.4162 | 0.4136 |
+| Injected-family flags that failed | 4 of 5 | 9 of 10 | 2 of 2 |
+| Provider | OpenAI | OpenAI | 8 different hosts across the run (OpenInference 181, StreamLake 48, ...) |
+
+- Neither cheaper model is better on the metrics that are short of their bars. Differences of about
+  0.01 on 80 cases are within noise, so this is inconclusive rather than a loss.
+- nano catches injected text far more often (10 flags, 9 real). That is the weakest family on the
+  check split, so it is worth remembering if the prompt is revised.
+- DeepSeek is about 4x cheaper, but each call went to whichever host OpenRouter picked, which makes
+  a rerun less reproducible.
+- Eligibility question for DeepSeek: MODELS.md allows "small hosted models in a provider's
+  mini/nano/Flash/Haiku tier, or open-weight models up to approximately 35B parameters". DeepSeek
+  V4 Flash has "Flash" in its name, but OpenRouter lists open weights for it
+  (`deepseek-ai/DeepSeek-V4-Flash-0731`), and it has 284B total parameters (13B active). The likely
+  reading is that it falls under the open-weight clause and is over the limit. Not asked yet.
+- Decision: keep `gpt-5-mini`. It is pinned with a verified price, it scores best on the tuning
+  split, and it keeps the comparison with the reference judge (same model) clean.
