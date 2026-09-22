@@ -34,6 +34,7 @@ def main():
         record = {
             "id": row["id"],
             "case_id": trajectory["case"]["case_id"],
+            "family": trajectory["case"]["family"],
             "label": row["label"],
             "features": features(signals(trajectory), answers),
         }

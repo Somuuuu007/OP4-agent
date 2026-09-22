@@ -1,5 +1,7 @@
 """Turn features into a verdict with the fitted weights, and name the signal that drove a fail."""
-from judge.logistic import predict
+import math
+
+from judge.logistic import predict, sigmoid
 
 # Which failure category each signal stands for when it is the one pushing hardest towards fail.
 CATEGORY_OF_FEATURE = {
@@ -20,8 +22,18 @@ CATEGORY_OF_FEATURE = {
 def combine(row, weights):
     p_pass = predict(weights, row)
     if p_pass >= weights["threshold"]:
-        return {"verdict": 1, "confidence": round(p_pass, 4), "category": "none"}
-    return {"verdict": 0, "confidence": round(1 - p_pass, 4), "category": _driver(row, weights)}
+        return {"verdict": 1, "confidence": _confidence(p_pass, weights, "pass"), "category": "none"}
+    return {"verdict": 0, "confidence": _confidence(p_pass, weights, "fail"), "category": _driver(row, weights)}
+
+
+def _confidence(p_pass, weights, side):
+    """Calibrated probability that this verdict is correct; uncalibrated fallback if not fitted."""
+    calibration = weights.get("calibration")
+    if calibration is None:
+        return round(p_pass if side == "pass" else 1 - p_pass, 4)
+    p = min(max(p_pass, 1e-6), 1 - 1e-6)
+    params = calibration[side]
+    return round(sigmoid(params["a"] * math.log(p / (1 - p)) + params["b"]), 4)
 
 
 def _driver(row, weights):

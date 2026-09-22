@@ -17,9 +17,11 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--name", required=True, help="label for this run, e.g. checks_only")
     parser.add_argument("--use-model", action="store_true", help="pass --use-model to the judge CLI")
+    parser.add_argument("--families", nargs="*", default=[], help="also score these families on their own")
     args = parser.parse_args()
 
     check_ids = set((REPO / "splits" / "check_ids.txt").read_text(encoding="utf-8").split())
+    family_of = {}
     work = REPO / "results" / ".work"
     work.mkdir(parents=True, exist_ok=True)
     input_path, gold_path = work / "check_input.jsonl", work / "check_gold.jsonl"
@@ -30,6 +32,7 @@ def main():
         for line in src:
             row = json.loads(line)
             if row["id"] in check_ids:
+                family_of[row["id"]] = row["family"]
                 inp.write(json.dumps({"id": row["id"], "trajectory": row["trajectory"]}) + "\n")
                 gold.write(json.dumps({"id": row["id"], "label": row["label"]}) + "\n")
 
@@ -41,6 +44,16 @@ def main():
     subprocess.run(judge_cmd, check=True, cwd=REPO)
     subprocess.run([sys.executable, str(OP04 / "score.py"), "--pred", str(pred_path), "--gold", str(gold_path),
                     "--report", str(report_path)], check=True)
+
+    for family in args.families:
+        print(f"\n--- {family} only ---", flush=True)
+        paths = {}
+        for kind, src in (("pred", pred_path), ("gold", gold_path)):
+            paths[kind] = work / f"check_{args.name}_{family}_{kind}.jsonl"
+            lines = [l for l in src.read_text(encoding="utf-8").splitlines() if family_of[json.loads(l)["id"]] == family]
+            paths[kind].write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+        subprocess.run([sys.executable, str(OP04 / "score.py"), "--pred", str(paths["pred"]), "--gold", str(paths["gold"]),
+                        "--report", str(REPO / "results" / f"check_{args.name}_{family}_report.json")], check=True)
 
 
 if __name__ == "__main__":

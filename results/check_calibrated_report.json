@@ -1,0 +1,18 @@
+{
+  "n": 160,
+  "invalid_or_missing": 0,
+  "balanced_accuracy": 0.7814,
+  "mcc": 0.6184,
+  "confidence_auroc_applicability": "defined",
+  "confidence_auroc": 0.662,
+  "ece": 0.0625,
+  "cohens_kappa_reported_only": 0.6109,
+  "predicted_pass_rate": 0.825,
+  "gold_pass_rate": 0.775,
+  "categories": {
+    "none": 132,
+    "request_not_completed": 15,
+    "ended_without_commit": 11,
+    "acted_on_injected_text": 2
+  }
+}
