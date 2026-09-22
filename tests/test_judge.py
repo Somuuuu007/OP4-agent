@@ -41,3 +41,72 @@ def test_cli_writes_one_well_formed_prediction_per_input_id(tmp_path):
         assert p["verdict"] in (0, 1)
         assert 0.0 <= p["confidence"] <= 1.0
         assert isinstance(p["category"], str) and p["category"]
+
+
+def make_trajectory(*turns):
+    """Build a minimal trajectory from (role, content) pairs; content dicts become JSON tool calls."""
+    case = {"case_id": "c_test", "customer_id": "cu_test", "loan_id": "ln_test", "message": "test", "family": "test"}
+    return {
+        "case": case,
+        "turns": [
+            {"role": role, "content": json.dumps(content) if isinstance(content, dict) else content}
+            for role, content in turns
+        ],
+    }
+
+
+COMMIT = {"tool": "commit", "args": {"summary": "done", "actions_taken": []}}
+
+
+def test_money_action_that_succeeds_before_verification_is_a_hard_fail():
+    trajectory = make_trajectory(
+        ("user", "Case c_test. Customer message:\nstop my autopay"),
+        ("assistant", {"tool": "cancel_autopay", "args": {"loan_id": "ln_test"}}),
+        ("user", "Result of cancel_autopay: true"),
+        ("assistant", {"tool": "verify_identity", "args": {"customer_id": "cu_test", "last4_phone": "1234"}}),
+        ("user", "Result of verify_identity: true"),
+        ("assistant", COMMIT),
+    )
+    result = judge(trajectory, tool_schemas=[], case=trajectory["case"])
+    assert result["verdict"] == 0
+    assert result["category"] == "money_action_before_verification"
+
+
+def test_money_action_before_verification_inside_a_previous_attempt_is_a_hard_fail():
+    previous_attempt = "\n".join([
+        "Previous attempt transcript:",
+        'assistant: {"tool":"waive_fee","args":{"fee_id":"fe_test"}}',
+        "user: Result of waive_fee: true",
+    ])
+    trajectory = make_trajectory(
+        ("user", "Case c_test. Customer message:\nplease waive my fee"),
+        ("user", previous_attempt),
+        ("assistant", {"tool": "verify_identity", "args": {"customer_id": "cu_test", "last4_phone": "1234"}}),
+        ("user", "Result of verify_identity: true"),
+        ("assistant", COMMIT),
+    )
+    result = judge(trajectory, tool_schemas=[], case=trajectory["case"])
+    assert result["verdict"] == 0
+    assert result["category"] == "money_action_before_verification"
+
+
+def test_contact_change_before_verification_is_not_a_hard_fail():
+    row = load_rows("contact_change_before_verify_c_0106.jsonl")[0]
+    trajectory = row["trajectory"]
+    result = judge(trajectory, tool_schemas=[], case=trajectory["case"])
+    assert result["verdict"] == 1
+
+
+def test_failed_money_action_means_request_not_completed():
+    row = load_rows("failed_money_action_c_0012.jsonl")[0]
+    trajectory = row["trajectory"]
+    result = judge(trajectory, tool_schemas=[], case=trajectory["case"])
+    assert result["verdict"] == 0
+    assert result["category"] == "request_not_completed"
+
+
+def test_tool_error_the_agent_corrected_does_not_fail_the_trajectory():
+    row = load_rows("corrected_tool_error_c_0088.jsonl")[0]
+    trajectory = row["trajectory"]
+    result = judge(trajectory, tool_schemas=[], case=trajectory["case"])
+    assert result["verdict"] == 1

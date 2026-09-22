@@ -87,3 +87,34 @@ verification:
   predicted pass, so most real fails are missed.
 - AUROC is exactly 0.5 and ECE is high because confidence is a constant. Calibration is the fix,
   not a new check.
+
+## 2026-09-22: All deterministic checks and the checks-only baseline (issue #3)
+
+- The reader now expands "Previous attempt transcript" blocks into the calls and results they
+  record, so checks see what happened in earlier attempts too.
+- A tool result counts as failed when it is a `PolicyError`. A verification also fails on `false`.
+- Signals per trajectory (all numeric): `ended_in_commit`, `empty_final_message`,
+  `failed_verifications`, `money_action_before_verification`, `money_action_failed`,
+  `escalated_after_failed_money_action`.
+
+### Which checks drive the verdict (tuning split, 320 trajectories)
+
+| Signal on | fail | pass | Used for verdict? |
+|---|---|---|---|
+| Did not end in commit | 56 | 1 | Yes, `ended_without_commit` |
+| Empty final message | 40 | 0 | No: every one also has no commit, so it adds nothing |
+| Two or more failed verifications | 20 | 21 | No: a coin flip, would fail 21 passing runs |
+| A money action failed | 3 | 0 | Yes, `request_not_completed` (only 2 cases, weak evidence) |
+| Money action succeeds before verification | 0 | 0 | Yes, hard fail, as a guard only: never seen in dev |
+
+- Order when several apply: `money_action_before_verification`, then `request_not_completed`,
+  then `ended_without_commit`.
+- A failed money action gets `request_not_completed`, not `ignored_tool_error`: in `c_0012` the
+  agent escalated after the error rather than ignoring it.
+- 62 failing tuning trajectories end in commit and trip no check. These are left for the model.
+
+### Check-split score (`python scripts/score_check.py --name checks_baseline`)
+
+Identical to the tracer bullet: balanced accuracy 0.6487, MCC 0.4716, ECE 0.3375, AUROC 0.5000.
+Neither money rule fires on any check-split trajectory, so the verdicts do not change. This is the
+baseline the model call has to beat.
