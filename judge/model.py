@@ -6,7 +6,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from judge.policy import GENERAL
+from judge.policy import policy_excerpt
 
 QUESTIONS = {
     "request_carried_out": "Was the customer's actual request carried out?",
@@ -34,7 +34,7 @@ def build_prompt(trajectory, case):
     questions = "\n".join(f'"{key}": {text}' for key, text in QUESTIONS.items())
     return (
         "You audit a loan-servicing agent. Policy:\n"
-        f"{GENERAL}\n\n"
+        f"{policy_excerpt(case.get('family'))}\n\n"
         "Trajectory:\n" + "\n".join(lines) + "\n\n"
         "Answer each question with an integer 0 (no) to 10 (yes). Reply with only a JSON object with these keys:\n"
         f"{questions}"

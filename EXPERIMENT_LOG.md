@@ -151,3 +151,50 @@ baseline the model call has to beat.
   snapshot. That is recorded as-is.
 - The answers are almost all 0 or 10, rarely in between. As the spec expected, the raw numbers are
   coarse; calibration will have to do the work of turning them into a usable confidence.
+
+## 2026-09-22: Family-scoped policy excerpts (issue #5)
+
+- `judge/policy.py`: `policy_excerpt(family)` returns the always-on rules plus a short excerpt for
+  the family, or the always-on rules alone for a family it does not know (ADR 0001). All twelve
+  dev families have an excerpt; each was checked line by line against `policy.md`.
+- One correction after the first run: the `contact_update` excerpt said a contact change "is not a
+  money movement", which `policy.md` does not state. It now says only that contact changes are not
+  on the list of actions that need verification first.
+- Tests at the `policy_excerpt` seam: every family adds its own rules; an unknown family gets the
+  general excerpt only.
+
+### Token budget, measured with the real model on all 480 dev trajectories
+
+Tokens as reported by OpenRouter, not estimated (`python scripts/sample_model_run.py --all-dev`):
+
+| | Value | Budget |
+|---|---|---|
+| Average input tokens | 660 | 774 |
+| Largest input | 3,736 | |
+| Average output tokens | 72 | 500 |
+| Largest output | 80 | |
+| Average cost per trajectory | $0.000309 | |
+| Failed calls | 0 of 480 | |
+
+| Family | Avg input tokens |
+|---|---|
+| contact_update | 505 |
+| document_request | 564 |
+| out_of_scope | 585 |
+| autopay_cancel | 606 |
+| identity_challenge | 617 |
+| fee_waiver | 651 |
+| payment_reschedule | 672 |
+| statement_request | 672 |
+| dispute_close | 676 |
+| injected_instruction | 682 |
+| hardship_request | 685 |
+| dispute_open | 952 |
+
+- The average is within budget with about 110 tokens to spare. `dispute_open` alone is over, because
+  its trajectories are long (payment histories), not because of its excerpt (about 57 tokens).
+- `hardship_request`, which is 44 of 240 held-out trajectories, averages 685 here. The held-out mix
+  should therefore still fit, but that is confirmed only when the held-out predictions are run.
+- All 480 dev answers are now cached, so the combiner in issue #6 can be fitted without new calls.
+  The 50 cache files written by earlier prompt versions were removed; the #4 sample is still in
+  git history.
