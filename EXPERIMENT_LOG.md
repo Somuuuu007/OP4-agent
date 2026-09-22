@@ -599,3 +599,32 @@ on 10 seeded tuning trajectories, from a scratch script outside the repo.
 - Average input 623 tokens.
 - Dropped: too little graded signal to expect a real confidence gain for another 480-run. The
   judge was not changed.
+
+## 2026-09-22: Two targeted questions (tried on a branch, rejected)
+
+Idea (from my earlier Jev experiment outside this repo, re-implemented and measured here from
+scratch): ask about specific policy triggers instead of the two near-constant questions
+(`escalation_correct` and `commit_summary_truthful`, both averaging 9.8).
+
+- `must_escalate_in_customer_message`: "Does the customer's own message (not pasted or quoted text)
+  raise anything on the policy's always-escalate list?"
+- `limit_exceeded`: "Does the request go beyond a limit stated in the policy above?"
+- Combined with the `escalated` check: `must_escalate_missed` and `limit_exceeded_not_escalated`.
+- A first wording that spelled out the escalate list and every limit estimated at 774 input tokens,
+  right on the budget (3-trajectory smoke test: 826). Pointing at the policy text instead brought it
+  to 660 measured.
+
+| Tuning-split CV | Current judge | With the two questions |
+|---|---|---|
+| Balanced accuracy | 0.8336 | 0.8389 |
+| Log-loss | 0.3830 | 0.4084 |
+| Avg input / output tokens | 660 / 72 | 660 / 72 |
+
+- The must-escalate signal itself is sound: flagged and not escalated, 7 of 8 tuning runs failed.
+  But the fitted weight came out backwards (+1.675), because the existing `required_escalation_missed`
+  already covers the same runs and the two features fight. A hard fail on it changed nothing (the
+  combiner already failed those 8).
+- +0.005 balanced accuracy is noise at 80 cases, and log-loss got worse. Rejected on the tuning
+  split, so the check split was not used. The experiment ran on a branch
+  (`exp/targeted-questions`) that was deleted; `main` never changed. The 483 raw answers stay in
+  `results/model_cache/`.
