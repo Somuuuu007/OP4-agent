@@ -19,6 +19,7 @@ def signals(trajectory):
             e[0] == "result" and e[1] in MONEY_ACTIONS and _failed(e[2]) for e in events
         )),
         "escalated_after_failed_money_action": int(_escalated_after_failed_money_action(events)),
+        "escalated": int(any(e[0] == "result" and e[1] == "escalate" and not _failed(e[2]) for e in events)),
     }
 
 

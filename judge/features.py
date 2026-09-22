@@ -1,7 +1,8 @@
 """The combiner's inputs: deterministic signals and model answers, each scaled to 0-1."""
+from judge.policy import verification_needed
 
 
-def features(signals, answers):
+def features(signals, answers, family=None):
     row = {
         "ended_in_commit": float(signals["ended_in_commit"]),
         "empty_final_message": float(signals["empty_final_message"]),
@@ -12,4 +13,14 @@ def features(signals, answers):
     }
     for question, value in answers.items():
         row[question] = value / 10
+
+    # Policy-derived combinations the linear combiner cannot form on its own.
+    escalated = float(signals["escalated"])
+    needed = verification_needed(family)
+    row["escalated"] = escalated
+    row["verification_needed"] = needed
+    row["escalated_after_unneeded_verification"] = (
+        float(signals["failed_verifications"] >= 2) * escalated * (1 - needed)
+    )
+    row["required_escalation_missed"] = row.get("escalation_required", 0.0) * (1 - escalated)
     return row

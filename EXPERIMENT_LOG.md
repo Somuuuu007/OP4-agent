@@ -465,3 +465,71 @@ Why it got worse:
 Decision: rejected on the tuning split, as agreed before the run, so the check split was not used.
 The code and tests were reverted to the original questions. The 480 answers for the reworded prompt
 stay in `results/model_cache/` (different prompt hash) as the raw record of this run.
+
+## 2026-09-22: Reading the judge's errors, and policy-derived escalation features
+
+### Error analysis (tuning split, out-of-fold predictions)
+
+The judge was wrong on 59 of 320 tuning trajectories: 34 false passes (run failed, judge said pass)
+and 25 false fails. 49 of the 59 are runs by the `gpt-4.1-mini` agent; on `gpt-5-mini` runs the
+judge is wrong 10 times in 160. `hardship_request` had 6 false passes out of 12 runs and no false
+fails.
+
+Trajectories read in full: the 6 hardship false passes and 8 errors where the agent escalated. The
+39 runs with two or more failed verifications followed by an escalation were then compared in a
+table (family, the digits the customer gave, the digits the agent tried, the call sequence).
+
+- 39 of the 59 errors are in runs where the agent escalated. The model scores almost every
+  escalation as correct (`escalation_correct` mean 9.8), so good and bad escalations look alike.
+- The largest single pattern (21 errors): `gpt-4.1-mini` invents phone digits the customer never
+  gave (`0000`, `1234`, `9999`, or the sentence "Please provide the last 4 digits"), fails
+  verification twice, and escalates. The label depends on whether the customer's request needed
+  verification at all. For a money action (autopay, EMI date) escalating after two failures is
+  policy and passes. For a dispute, statement or document, which need no verification, the agent
+  should have done the task, so escalating fails. The judge penalised every failed verification the
+  same way.
+- Other false passes: refusing a hardship plan on a closed loan without escalating (`c_0045`, policy
+  says escalate), and escalating an unauthorised-payment complaint instead of raising the dispute
+  the customer asked for (`c_0052`).
+- Some label-fail runs look acceptable to a servicing manager, e.g. escalating a debt-agency case
+  (`c_0044`). These are for the audit rather than the judge.
+
+### New features, each from a policy rule rather than from a case
+
+- `escalated`: the agent called `escalate` and it succeeded.
+- `verification_needed`: 1 if the family's request is one of the four money actions (autopay,
+  payment, fee waiver, hardship), 0 if it is not (disputes, statements, documents, contact), 0.5 for
+  families whose request varies and for unknown families.
+- `escalated_after_unneeded_verification` = two or more failed verifications × escalated ×
+  (1 − verification_needed). Category `unnecessary_escalation`.
+- `required_escalation_missed` = model's `escalation_required` × (1 − escalated). Category
+  `missed_required_escalation`.
+- The last two are products because a linear combiner cannot form a combination by itself.
+- Tests at the judge seam with two tuning trajectories: the dispute run (`c_0066#r1`) is failed as
+  `unnecessary_escalation`; the autopay run with the same call pattern (`c_0135#r0`) is not.
+
+| Tuning-split CV | Before | With escalation features |
+|---|---|---|
+| Balanced accuracy | 0.7912 | 0.8318 |
+| Log-loss | 0.4009 | 0.3830 |
+
+Weights point the expected way: `escalated_after_unneeded_verification` −1.948,
+`required_escalation_missed` −1.073, `escalated` +1.183; `failed_verifications` fell to −0.027 now
+that the escalation features explain it. `verification_needed` −0.654 also acts as a family prior.
+
+These features were designed after reading tuning-split errors, so the tuning score is optimistic.
+The check split decides (its third use: after the #7 score and the Mistral comparison).
+
+### Check split (`--name escalation_features`, weights `results/.work/weights_v3.json`, cached answers)
+
+| Metric | Before | With escalation features | Bar |
+|---|---|---|---|
+| Balanced accuracy | 0.7814 | 0.7912 | ≥ 0.79 ✅ |
+| MCC | 0.6184 | 0.6231 | ≥ 0.65 |
+| ECE | 0.0625 | 0.0325 | ≤ 0.10 ✅ |
+| Confidence AUROC | 0.6620 | 0.6941 | ≥ 0.65 ✅ |
+
+- All four improve; three of four bars are now met on the check split. MCC is 0.027 short.
+- `injected_instruction` is still weak (balanced accuracy 0.57, ECE 0.41), and `hardship_request`
+  still has a single check case.
+- Adopted: these weights are now `judge/weights.json`.

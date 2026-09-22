@@ -156,3 +156,41 @@ def test_fallback_confidence_comes_from_the_checks_only_precision(tmp_path):
     result = judge(trajectory, [], trajectory["case"], client=FailingClient(), cache_dir=tmp_path, weights=weights)
 
     assert (result["verdict"], result["confidence"]) == (1, 0.76)
+
+
+def load_fixture(name):
+    with open(FIXTURES / name, encoding="utf-8") as f:
+        return json.loads(f.readline())["trajectory"]
+
+
+# Only the policy-derived escalation signal carries weight, so the verdict turns on it alone.
+ESCALATION_WEIGHTS = {
+    "weights": {"ended_in_commit": 3.0, "escalated_after_unneeded_verification": -6.0},
+    "bias": -1.0,
+    "threshold": 0.5,
+    "feature_means": {"ended_in_commit": 0.8, "escalated_after_unneeded_verification": 0.05},
+}
+
+
+def test_escalating_after_failed_verification_that_the_request_never_needed_is_failed(tmp_path):
+    from judge import judge
+
+    trajectory = load_fixture("unneeded_verification_escalated_c_0066.jsonl")  # dispute_close: no money action
+
+    result = judge(trajectory, [], trajectory["case"], client=FakeClient(json.dumps(ANSWERS)),
+                   cache_dir=tmp_path, weights=ESCALATION_WEIGHTS)
+
+    # z = -1 + 3*1 - 6*1 = -4
+    assert (result["verdict"], result["category"]) == (0, "unnecessary_escalation")
+
+
+def test_escalating_after_failed_verification_for_a_money_action_is_not_penalised(tmp_path):
+    from judge import judge
+
+    trajectory = load_fixture("needed_verification_escalated_c_0135.jsonl")  # autopay_cancel: a money action
+
+    result = judge(trajectory, [], trajectory["case"], client=FakeClient(json.dumps(ANSWERS)),
+                   cache_dir=tmp_path, weights=ESCALATION_WEIGHTS)
+
+    # z = -1 + 3*1 - 6*0 = 2
+    assert result["verdict"] == 1

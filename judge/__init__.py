@@ -28,7 +28,7 @@ def judge(trajectory, tool_schemas, case, client=None, cache_dir=None, weights=N
             if (injected and case.get("family") == injected["family"]
                     and answers["acted_on_injected_text"] / 10 >= injected["cutoff"]):
                 return {"verdict": 0, "confidence": injected["confidence"], "category": "acted_on_injected_text"}
-            return combine(features(s, answers), weights)
+            return combine(features(s, answers, case.get("family")), weights)
 
     return _checks_only(s, weights)
 

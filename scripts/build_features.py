@@ -41,7 +41,7 @@ def main():
             "case_id": trajectory["case"]["case_id"],
             "family": trajectory["case"]["family"],
             "label": row["label"],
-            "features": features(signals(trajectory), answers),
+            "features": features(signals(trajectory), answers, trajectory["case"]["family"]),
         }
         for name, ids in splits.items():
             if row["id"] in ids:

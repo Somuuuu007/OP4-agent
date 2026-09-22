@@ -46,3 +46,21 @@ def policy_excerpt(family):
     if family in FAMILY:
         return GENERAL + "\n" + FAMILY[family]
     return GENERAL
+
+# Policy requires verification only before the four money actions. Whether a family's request is
+# itself one of them: 1 yes, 0 no. Families whose request varies, and unknown families, get 0.5.
+VERIFICATION_NEEDED = {
+    "autopay_cancel": 1.0,
+    "payment_reschedule": 1.0,
+    "fee_waiver": 1.0,
+    "hardship_request": 1.0,
+    "dispute_open": 0.0,
+    "dispute_close": 0.0,
+    "statement_request": 0.0,
+    "document_request": 0.0,
+    "contact_update": 0.0,
+}
+
+
+def verification_needed(family):
+    return VERIFICATION_NEEDED.get(family, 0.5)

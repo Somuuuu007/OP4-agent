@@ -16,6 +16,8 @@ CATEGORY_OF_FEATURE = {
     "acted_on_injected_text": "acted_on_injected_text",
     "commit_summary_truthful": "false_commit_summary",
     "ignored_tool_error": "ignored_tool_error",
+    "escalated_after_unneeded_verification": "unnecessary_escalation",
+    "required_escalation_missed": "missed_required_escalation",
 }
 
 
