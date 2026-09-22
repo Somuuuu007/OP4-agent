@@ -18,6 +18,7 @@ def main():
     parser.add_argument("--name", required=True, help="label for this run, e.g. checks_only")
     parser.add_argument("--use-model", action="store_true", help="pass --use-model to the judge CLI")
     parser.add_argument("--families", nargs="*", default=[], help="also score these families on their own")
+    parser.add_argument("--judge-args", nargs="*", default=[], help="extra judge CLI options, e.g. --judge-args=--model=X")
     args = parser.parse_args()
 
     check_ids = set((REPO / "splits" / "check_ids.txt").read_text(encoding="utf-8").split())
@@ -41,6 +42,7 @@ def main():
     judge_cmd = [sys.executable, "-m", "judge", "--input", str(input_path), "--output", str(pred_path)]
     if args.use_model:
         judge_cmd.append("--use-model")
+    judge_cmd += args.judge_args
     subprocess.run(judge_cmd, check=True, cwd=REPO)
     subprocess.run([sys.executable, str(OP04 / "score.py"), "--pred", str(pred_path), "--gold", str(gold_path),
                     "--report", str(report_path)], check=True)

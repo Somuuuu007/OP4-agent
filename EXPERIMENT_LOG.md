@@ -374,3 +374,48 @@ split was not used, so it stays clean for the final measurement.
   reading is that it falls under the open-weight clause and is over the limit. Not asked yet.
 - Decision: keep `gpt-5-mini`. It is pinned with a verified price, it scores best on the tuning
   split, and it keeps the comparison with the reference judge (same model) clean.
+
+## 2026-09-22: Five more budget-class models, and one check-split comparison
+
+Searched OpenRouter's model list (444 models) for models that are clearly budget class: a hosted
+provider's small tier, or open weights with at most ~35B total parameters. Shortlisted five and ran
+each on all 480 dev trajectories (own cache per model), with the reasoning setting a 3-trajectory
+smoke test showed gives clean JSON and no hidden reasoning (`none`; `gpt-oss-20b` cannot switch
+reasoning off, so `low`).
+
+| Model (tuning-split CV, sorted) | Type | Balanced acc | Log-loss | Avg in / out tokens | $ per 1k trajectories | Run cost |
+|---|---|---|---|---|---|---|
+| mistralai/mistral-small-3.2-24b-instruct (`-2506`) | open, 24B | 0.8232 | 0.3796 | 737 / 75 | 0.087 | $0.042 |
+| google/gemma-4-31b-it | open, 31B | 0.8103 | 0.4102 | 757 / 80 | 0.099 | $0.047 |
+| openai/gpt-oss-20b | open, 20B | 0.8039 | 0.4103 | 720 / 194 (max 1,335) | 0.047 | $0.022 |
+| google/gemini-3.1-flash-lite | hosted small | 0.8032 | 0.4197 | 744 / 81 | 0.308 | $0.148 |
+| openai/gpt-5-mini (current) | hosted small | 0.7912 | 0.4009 | 660 / 72 | 0.309 | (earlier) |
+| deepseek/deepseek-v4-flash-0731 | open, 284B (eligibility unclear) | 0.7878 | 0.4136 | 685 / 69 | 0.079 | (earlier) |
+| openai/gpt-5.4-nano | hosted small | 0.7794 | 0.4162 | 660 / 66 | 0.214 | (earlier) |
+| qwen/qwen3.7-flash | hosted small | 0.7763 | 0.4099 | 726 / 69 | 0.031 | $0.015 |
+
+- 0 failed calls in all five runs. `gpt-oss-20b` exceeded the 500-token output cap on some calls
+  (max 1,335) because its reasoning is not counted against `max_tokens` by every provider, which
+  rules it out on the output budget.
+- Other tokenizers count the same prompt as more tokens (720-757 average against 774), so these
+  models have less headroom on the input budget than `gpt-5-mini`.
+
+### Check split, used once to compare the tuning-CV winner with the current model
+
+Rule set before looking: switch only if Mistral also beats `gpt-5-mini` on the check split.
+Command: `scripts/score_check.py --name mistralsmall32 --use-model` with Mistral's model, cache and
+tuning-split weights (`results/weights_mistralsmall32.json`); no new calls.
+
+| Metric | gpt-5-mini | Mistral Small 3.2 | Bar |
+|---|---|---|---|
+| Balanced accuracy | 0.7814 | 0.6904 | ≥ 0.79 |
+| MCC | 0.6184 | 0.5456 | ≥ 0.65 |
+| ECE | 0.0625 | 0.0507 | ≤ 0.10 |
+| Confidence AUROC | 0.6620 | 0.7329 | ≥ 0.65 |
+| Predicted pass rate (gold 0.775) | 0.825 | 0.906 | |
+
+- Mistral's lead on the tuning split did not hold. On the check split it passes too many runs and
+  loses 0.09 balanced accuracy, though its confidence ranks errors better (AUROC 0.73).
+- Picking the best of eight models on one cross-validation rewards luck as well as skill; the
+  check split exposed that. Decision: keep `gpt-5-mini`. The check split has now been used for this
+  one model comparison, which is recorded here.
