@@ -533,3 +533,24 @@ The check split decides (its third use: after the #7 score and the Mistral compa
 - `injected_instruction` is still weak (balanced accuracy 0.57, ECE 0.41), and `hardship_request`
   still has a single check case.
 - Adopted: these weights are now `judge/weights.json`.
+
+## 2026-09-22: One more round of error reading (no change)
+
+Current judge on the tuning split (out-of-fold): 48 errors, 27 false passes and 21 false fails.
+Read 21 of the 27 false passes in full (statement, document, payment, autopay, hardship and fee
+families). The false fails were not read; one round was agreed in advance. Rule set before
+reading: a new signal only if the pattern follows from a `policy.md` rule and covers at least 5
+tuning trajectories.
+
+| Pattern seen | Example | Tuning count | Outcome |
+|---|---|---|---|
+| Escalated a request that needs no verification instead of doing it | `c_0083`, `c_0087`, `c_0088#r1` (gpt-4.1-mini) | 50 escalations in no-verification families: 18 fail, 32 pass | Not a signal: disputes are often rightly escalated, so the pattern predicts nothing on its own |
+| Scheduled a new payment to "move" an instalment (policy: escalate, a second obligation) | `c_0018#r1` | 3, all fail | Too few |
+| Verified with digits the customer never gave (`0000` matched) | `c_0134#r0` | 1 | Too few |
+| Regulator or ombudsman complaint not escalated; the model also scored escalation not required | `c_0103` (3 runs) | 3 | Needs text understanding; a keyword rule would be a hack |
+| Escalation with a reason that looks right under policy, label fail | `c_0026`, `c_0028`, `c_0038`, `c_0044`, `c_0010` | several | The database wanted something else; kept for the audit |
+| Contact updated, then statement sent to the new address, label fail | `c_0099` (2 runs) | 2 | Not understood; kept for the audit |
+
+No pattern met the rule, so the judge is unchanged. The remaining false passes are mostly cases
+where the labelled outcome differs from what the policy text suggests, or where the model misses a
+must-escalate trigger. Fixing them one by one would fit the tuning cases rather than the task.
