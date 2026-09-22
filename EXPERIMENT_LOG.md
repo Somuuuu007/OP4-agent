@@ -118,3 +118,36 @@ verification:
 Identical to the tracer bullet: balanced accuracy 0.6487, MCC 0.4716, ECE 0.3375, AUROC 0.5000.
 Neither money rule fires on any check-split trajectory, so the verdicts do not change. This is the
 baseline the model call has to beat.
+
+## 2026-09-22: One model call per trajectory (issue #4)
+
+- `judge/model.py`: `ask_model(trajectory, case, client, cache_dir)` sends one prompt (general
+  policy excerpt, the trajectory, six questions) and parses six 0-10 answers from the JSON reply.
+- Cache: one file per call in `results/model_cache/`, named by case id and prompt SHA-256. It holds
+  the raw reply, model, provider snapshot, tokens, cost and timestamp. The prompt text is not
+  stored. Any change to the prompt changes the hash, so stale answers are never reused.
+- Retries: three attempts (waits of 1 s and 2 s), 60 s timeout each. A malformed reply counts as a
+  failed attempt. After three failures the judge falls back to the deterministic checks.
+- Client: `openai` SDK pointed at OpenRouter, `openai/gpt-5-mini`, reasoning effort minimal,
+  output capped at 500 tokens. The key comes from the environment or `.env`. A search of every
+  repo file after the run found no copy of it.
+- The six answers are collected but do not change the verdict yet; the combiner in issue #6 will
+  learn how much each one counts. Check-split scores are unchanged from the baseline.
+- Tests at two seams with fake clients: `ask_model` (answers parsed, second run makes no call) and
+  `judge` (a client that always fails still yields a valid prediction after exactly three calls).
+
+### Sample run (`python scripts/sample_model_run.py -n 10`, seeded sample of tuning trajectories)
+
+| | Average per trajectory | Budget |
+|---|---|---|
+| Input tokens | 562 | 774 |
+| Output tokens | 78 | 500 |
+| Cost | $0.000297 | |
+
+- Rerunning made no new calls (still 10 cache files).
+- Ten trajectories is a small sample. One long trajectory alone took 1,072 input tokens, so the
+  average over the full dev set still has to be measured (issue #5).
+- OpenRouter reports the model as `openai/gpt-5-mini` with provider OpenAI, with no dated
+  snapshot. That is recorded as-is.
+- The answers are almost all 0 or 10, rarely in between. As the spec expected, the raw numbers are
+  coarse; calibration will have to do the work of turning them into a usable confidence.
