@@ -16,7 +16,7 @@ from judge.features import features  # noqa: E402
 from judge.model import ask_model  # noqa: E402
 
 DEV = REPO.parent / "Deployment.inc-Hiring-Problems" / "references" / "OP-04" / "dev.jsonl"
-CACHE = REPO / "results" / "model_cache"
+CACHE = REPO / "results" / "raw" / "gpt5mini_dev_and_heldout"
 
 
 class CacheOnly:

@@ -10,7 +10,7 @@ def main():
     parser.add_argument("--input", required=True, help="JSONL with one {id, trajectory} per line")
     parser.add_argument("--output", required=True, help="where to write one prediction per line")
     parser.add_argument("--use-model", action="store_true", help="also ask the model (needs OPENROUTER_API_KEY)")
-    parser.add_argument("--cache-dir", default="results/model_cache", help="where model replies are cached")
+    parser.add_argument("--cache-dir", default="results/raw/gpt5mini_dev_and_heldout", help="where model replies are cached")
     parser.add_argument("--model", default=None, help="OpenRouter model id (default: judge.openrouter.MODEL)")
     parser.add_argument("--reasoning", default=None, help="reasoning effort (default: judge.openrouter.REASONING_EFFORT)")
     parser.add_argument("--weights", default=None, help="weights JSON (default: judge/weights.json)")

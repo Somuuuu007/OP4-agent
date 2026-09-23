@@ -19,7 +19,7 @@ from judge.model import ModelUnavailable, ask_model, build_prompt  # noqa: E402
 from judge.openrouter import OpenRouterClient  # noqa: E402
 
 DEV = REPO.parent / "Deployment.inc-Hiring-Problems" / "references" / "OP-04" / "dev.jsonl"
-CACHE = REPO / "results" / "model_cache"
+CACHE = REPO / "results" / "raw" / "gpt5mini_dev_and_heldout"
 SEED = 2026
 
 

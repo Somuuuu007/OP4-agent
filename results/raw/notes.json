@@ -1,0 +1,11 @@
+{
+  "gpt5mini_dev_and_heldout": "The submitted judge's model. Holds every prompt version asked of gpt-5-mini: the original six questions, the rejected reworded set, the rejected facts-in-prompt set, the final question set on all 480 dev trajectories, and the single held-out run of 240. One file per (case, prompt) pair, keyed by prompt hash.",
+  "gpt54nano_dev": "Model comparison, rejected: 480 dev trajectories, tuning CV balanced accuracy 0.7794.",
+  "deepseek_v4_flash_dev": "Model comparison, rejected: 480 dev trajectories, tuning CV 0.7878; budget-class eligibility unclear (284B open weights).",
+  "qwen37flash_dev": "Model comparison, rejected: 480 dev trajectories, tuning CV 0.7763.",
+  "gptoss20b_dev": "Model comparison, rejected: 480 dev trajectories, tuning CV 0.8039; exceeded the 500-token output cap on some calls.",
+  "mistralsmall32_dev": "Model comparison, rejected: best tuning CV of the alternatives (0.8232) but 0.6904 on the check split against 0.7814 for gpt-5-mini.",
+  "gemma431b_dev": "Model comparison, rejected: 480 dev trajectories, tuning CV 0.8103.",
+  "gemini31flashlite_dev": "Model comparison, rejected: 480 dev trajectories, tuning CV 0.8032.",
+  "jev_dev": "TypeSafe Jev decision model through OpenRouter's /systemone endpoint, rejected: better tuning CV (0.8410) but 940 input tokens per trajectory against the 774 budget. Two question sets, 480 trajectories each."
+}
