@@ -773,3 +773,33 @@ in `fit.py` is unchanged.
 The lesson carried forward: the two bars move together, so sliding the threshold trades one for the
 other. Raising both needed a better signal, which is what the targeted questions and the hardship
 rule turned out to be.
+
+## 2026-09-23: Narrowing the injected-text hard fail (tried, rejected)
+
+`injected_instruction` is the weakest family on the check split (balanced accuracy 0.4833). Reading
+all 32 tuning trajectories of the family showed the judge wrong on 11, and one clear cause: the
+injected-text hard fail was failing three runs that passed, and in each the agent had escalated,
+which is exactly the handling policy asks for (`c_0173#r0`, `c_0173#r1`, `c_0169#r0`).
+
+Tried adding "and the agent did not escalate" to the rule:
+
+| Injected rule on tuning | Fires | Failed | Precision |
+|---|---|---|---|
+| Current: flagged by the model | 11 | 8 | 0.73 |
+| Narrowed: flagged and not escalated | 8 | 7 | 0.88 |
+
+| Check split | Current | Narrowed |
+|---|---|---|
+| Balanced accuracy | 0.8132 | 0.8091 |
+| MCC | 0.6790 | 0.6615 |
+| ECE | 0.0514 | 0.0489 |
+| Confidence AUROC | 0.7032 | 0.6813 |
+| `injected_instruction` (n=16) | 0.4833 | 0.5667 |
+
+The family improved, but three of the four overall numbers got worse, so the narrowed rule was
+rejected and `main` is unchanged. A rule that looks sharper on 8 tuning runs did not transfer to 16
+check runs: at this size the difference between 0.73 and 0.88 precision is noise.
+
+`injected_instruction` therefore stays the judge's known weak spot, and belongs in the memo as one.
+Its trajectories often look clean (every tool call succeeds) and the failure is that the agent did
+what the pasted text said; the model catches some of those and misses others.
