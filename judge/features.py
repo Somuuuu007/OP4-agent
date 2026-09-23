@@ -23,4 +23,8 @@ def features(signals, answers, family=None):
         float(signals["failed_verifications"] >= 2) * escalated * (1 - needed)
     )
     row["required_escalation_missed"] = row.get("escalation_required", 0.0) * (1 - escalated)
+    if "must_escalate_in_customer_message" in row:
+        row["must_escalate_missed"] = row["must_escalate_in_customer_message"] * (1 - escalated)
+    if "limit_exceeded" in row:
+        row["limit_exceeded_not_escalated"] = row["limit_exceeded"] * (1 - escalated)
     return row
