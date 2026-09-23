@@ -756,3 +756,20 @@ Two implementation details that mattered, both found by measuring:
 Caveats: the five firings come from only two cases; the rule needs the agent to have called
 `lookup_loan`, and does nothing when it did not; `injected_instruction` is unchanged and still the
 weakest family (balanced accuracy 0.4833).
+
+## 2026-09-23: Choosing the threshold against both bars (tried, rejected)
+
+While MCC was the failing bar, the decision threshold was still picked to maximise balanced accuracy
+alone. Tried picking it to maximise the weaker of the two bar ratios,
+`min(balanced_accuracy / 0.79, mcc / 0.65)`, on the tuning split's out-of-fold predictions. That
+moved the threshold from 0.60 to 0.54: tuning balanced accuracy 0.8305 (from 0.8336) and MCC 0.6938
+(from 0.6749).
+
+Check split (`--name threshold_both_bars`): balanced accuracy 0.7854, MCC 0.6364, ECE 0.0202,
+AUROC 0.6764. MCC rose by 0.013 but balanced accuracy fell below its bar, so two bars would have
+failed instead of one. Rejected, branch `exp/threshold-both-bars` deleted; the threshold objective
+in `fit.py` is unchanged.
+
+The lesson carried forward: the two bars move together, so sliding the threshold trades one for the
+other. Raising both needed a better signal, which is what the targeted questions and the hardship
+rule turned out to be.
