@@ -100,3 +100,13 @@ def test_fit_measures_the_hardship_rule_before_enabling_it(tmp_path):
 
     # Confidence is Laplace-smoothed: (3 + 1) / (4 + 2).
     assert weights["hardship_hard_fail"] == {"n": 4, "fails": 3, "confidence": 0.6667}
+
+
+def test_weights_file_carries_no_trajectory_ids(tmp_path):
+    weights = run_fit(tmp_path)
+
+    assert "ids" not in json.dumps(weights), "ids belong in the evidence file, not in what the judge loads"
+
+    evidence = json.loads((tmp_path / "weights_evidence.json").read_text(encoding="utf-8"))
+    assert isinstance(evidence["injected_rule"]["ids"], list)
+    assert isinstance(evidence["hardship_rule"]["ids"], list)

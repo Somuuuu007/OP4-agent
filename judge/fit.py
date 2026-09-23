@@ -10,6 +10,7 @@ import argparse
 import json
 import math
 import random
+from pathlib import Path
 
 from judge.logistic import predict
 
@@ -182,27 +183,34 @@ def fit(rows):
         },
         "n_rows": len(rows),
         "n_cases": len({r["case_id"] for r in rows}),
-        "injected_rule_evidence": evidence,
-        "hardship_rule_evidence": hardship,
+        "injected_rule_evidence": {k: v for k, v in evidence.items() if k != "ids"},
+        "hardship_rule_evidence": {k: v for k, v in hardship.items() if k != "ids"},
     }
     if hardship_on:
         result["hardship_hard_fail"] = {k: hardship[k] for k in ("n", "fails", "confidence")}
     if rule_on:
         result["injected_hard_fail"] = {k: evidence[k] for k in ("family", "cutoff", "n", "confidence")}
-    return result
+    # The trajectory ids behind each rule are evidence for a reader, not something the judge reads,
+    # so they are written beside the weights rather than inside them.
+    return result, {"injected_rule": evidence, "hardship_rule": hardship}
 
 
 def main():
     parser = argparse.ArgumentParser(description="Fit the combiner weights.")
     parser.add_argument("--input", required=True, help="features JSONL with labels")
     parser.add_argument("--output", required=True, help="where to write weights JSON")
+    parser.add_argument("--evidence", default=None,
+                        help="where to write the rule evidence (default: <output stem>_evidence.json)")
     args = parser.parse_args()
     with open(args.input, encoding="utf-8") as f:
         rows = [json.loads(line) for line in f if line.strip()]
-    result = fit(rows)
-    with open(args.output, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(result, f, indent=2)
-        f.write("\n")
+    result, evidence = fit(rows)
+    output = Path(args.output)
+    evidence_path = Path(args.evidence) if args.evidence else output.with_name(output.stem + "_evidence.json")
+    for path, payload in ((output, result), (evidence_path, evidence)):
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(payload, f, indent=2)
+            f.write("\n")
 
 
 if __name__ == "__main__":
