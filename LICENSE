@@ -1,0 +1,20 @@
+Evaluation-only licence
+
+Copyright (c) 2026 Somesh Lingwal
+
+This repository is submitted to Deployment.inc for the Season 1 hiring challenge (OP-04, Judge
+Without Ground Truth).
+
+Permission is granted to Deployment.inc and the reviewers it designates to read, run, copy and
+modify this software and its accompanying documents for the sole purpose of evaluating this
+submission, including reproducing its results and running the judge on held-out and hidden data.
+
+No other licence is granted. The work may not be redistributed, published, or used in any product or
+service without the author's separate written permission. Deployment.inc may develop similar systems
+independently; this licence does not restrict that.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+USE OR OTHER DEALINGS IN THE SOFTWARE.
