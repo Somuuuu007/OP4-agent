@@ -84,3 +84,19 @@ def test_fit_stores_calibration_for_pass_and_fail_verdicts(tmp_path):
     for side in ("pass", "fail"):
         assert isinstance(calibration[side]["a"], float), side
         assert isinstance(calibration[side]["b"], float), side
+
+
+def test_fit_measures_the_hardship_rule_before_enabling_it(tmp_path):
+    rows = synthetic_rows()
+    for row in rows:
+        row["features"]["hardship_plan_missing"] = 0.0
+        row["features"]["hardship_escalation_missing"] = 0.0
+    # Four flagged runs: three failed, one passed.
+    for row, label in zip(rows[:4], (0, 0, 0, 1)):
+        row["label"] = label
+        row["features"]["hardship_plan_missing"] = 1.0
+
+    weights = run_fit(tmp_path, rows)
+
+    # Confidence is Laplace-smoothed: (3 + 1) / (4 + 2).
+    assert weights["hardship_hard_fail"] == {"n": 4, "fails": 3, "confidence": 0.6667}

@@ -214,3 +214,28 @@ def test_must_escalate_matter_in_the_customer_message_that_was_not_escalated_is_
 
     # must_escalate_missed = 1.0 * (1 - escalated 0) = 1, so z = -1 + 3 - 6 = -4.
     assert (result["verdict"], result["category"]) == (0, "missed_required_escalation")
+
+
+HARDSHIP_WEIGHTS = {**HAND_WEIGHTS, "hardship_hard_fail": {"confidence": 0.9}}
+
+
+def test_hardship_on_an_ineligible_loan_without_escalating_is_failed(tmp_path):
+    from judge import judge
+
+    trajectory = load_fixture("hardship_closed_loan_not_escalated_c_0045.jsonl")  # loan closed, no escalation
+    client = FakeClient(json.dumps(ANSWERS))
+
+    result = judge(trajectory, [], trajectory["case"], client=client, cache_dir=tmp_path, weights=HARDSHIP_WEIGHTS)
+
+    assert result == {"verdict": 0, "confidence": 0.9, "category": "missed_required_escalation"}
+
+
+def test_hardship_plan_applied_on_an_eligible_loan_is_not_failed_by_that_rule(tmp_path):
+    from judge import judge
+
+    trajectory = load_fixture("hardship_eligible_plan_applied_c_0038.jsonl")  # active loan, plan applied
+    client = FakeClient(json.dumps(ANSWERS))
+
+    result = judge(trajectory, [], trajectory["case"], client=client, cache_dir=tmp_path, weights=HARDSHIP_WEIGHTS)
+
+    assert result["verdict"] == 1

@@ -697,3 +697,62 @@ Caveats to carry into the memo:
 - `hardship_request` still has one check case.
 - This is the sixth use of the check split. The decision itself was made on tuning-split evidence;
   the check split confirmed it.
+
+## 2026-09-23: Hardship eligibility rule
+
+Why look here at all: the counting rule used so far ("a pattern needs five or more tuning
+trajectories") measures how common a pattern is in dev, not in the set we are judged on.
+`hardship_request` is 16 of 480 dev trajectories but 44 of 240 held-out, and it was the judge's
+weakest family, so it was worth reading even though dev has only three tuning cases.
+
+What the three cases show:
+
+- `c_0038`: the loan is active and 22 months old, so policy allows the plan. The three runs that
+  applied it pass; the run that escalated instead fails.
+- `c_0045`: the loan is closed, so no plan is possible and policy says escalate. All four runs
+  committed without escalating, and all four fail.
+- `c_0044` (debt agency, an always-escalate case): all four runs escalate, but the two that also
+  verified identity first fail while the two that did not pass. An unnecessary verification writes
+  a row, and the label is a database diff. Across all families this pattern is 7 fail / 11 pass, so
+  it is not a usable signal.
+
+### The rule
+
+In the `hardship_request` family, when a `lookup_loan` result is present and the customer's own
+message is not on the always-escalate list (the model's `must_escalate_in_customer_message` < 5):
+
+- loan active or delinquent and at least six whole months old, and no `apply_hardship_plan` call →
+  fail, `request_not_completed`;
+- loan not eligible, and no escalation → fail, `missed_required_escalation`.
+
+Both branches come from `policy.md`. Loan age needs the environment date, `TODAY = 2026-09-15`,
+which is published in Harbour's `policy.py`; only that constant is used, nothing is imported or run.
+The `must_escalate` exemption was added because `c_0044` shows escalation can be the right handling
+for a hardship-family case, and without it the rule would have depended on whether the agent
+happened to call `lookup_loan`.
+
+Tuning evidence: the rule fires 5 times, all 5 failed. Confidence is Laplace-smoothed,
+(5 + 1) / (5 + 2) = 0.857, so five runs do not claim certainty. `fit` measures this and enables the
+rule only while it beats a coin flip.
+
+Two implementation details that mattered, both found by measuring:
+
+- The flagged runs stay in the regression's training data. Dropping them (as injected-text runs are
+  dropped) shifted the combiner enough to flip three correct passes to fails, costing the MCC and
+  AUROC bars on the check split.
+- The rule's inputs are excluded from the regression's feature list. Leaving them in gave the same
+  loss, for the same reason.
+
+### Check split (`--name hardship_rule_final`, cached answers, no new calls)
+
+| Metric | Before | With the rule | Bar |
+|---|---|---|---|
+| Balanced accuracy | 0.7993 | 0.8132 | ≥ 0.79 ✅ |
+| MCC | 0.6578 | 0.6790 | ≥ 0.65 ✅ |
+| ECE | 0.0452 | 0.0514 | ≤ 0.10 ✅ |
+| Confidence AUROC | 0.7152 | 0.7032 | ≥ 0.65 ✅ |
+| `hardship_request` (n=4) | 0.50 / MCC 0.0 | 1.00 / MCC 1.00 | |
+
+Caveats: the five firings come from only two cases; the rule needs the agent to have called
+`lookup_loan`, and does nothing when it did not; `injected_instruction` is unchanged and still the
+weakest family (balanced accuracy 0.4833).

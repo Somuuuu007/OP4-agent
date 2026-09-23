@@ -27,4 +27,16 @@ def features(signals, answers, family=None):
         row["must_escalate_missed"] = row["must_escalate_in_customer_message"] * (1 - escalated)
     if "limit_exceeded" in row:
         row["limit_exceeded_not_escalated"] = row["limit_exceeded"] * (1 - escalated)
+
+    # Hardship: policy says apply the plan when the loan qualifies, otherwise send it to a human.
+    # Skipped when the customer's own message already puts the case on the always-escalate list.
+    plan_missing = escalation_missing = 0.0
+    if (family == "hardship_request" and signals.get("loan_seen")
+            and row.get("must_escalate_in_customer_message", 0.0) < 0.5):
+        if signals["loan_eligible_for_hardship"]:
+            plan_missing = float(not signals["hardship_plan_applied"])
+        else:
+            escalation_missing = float(not escalated)
+    row["hardship_plan_missing"] = plan_missing
+    row["hardship_escalation_missing"] = escalation_missing
     return row

@@ -18,6 +18,8 @@ N_FOLDS = 5
 SEED = 2026
 STEPS = 3000
 LEARNING_RATE = 0.5
+# Inputs to the hardship rule, not to the regression: the rule decides those runs on its own.
+RULE_ONLY_FEATURES = ("hardship_plan_missing", "hardship_escalation_missing")
 INJECTED_FAMILY = "injected_instruction"
 INJECTED_CUTOFF = 0.5  # the model answers 0 or 10 in practice, so any mid cut-off is equivalent
 
@@ -97,6 +99,21 @@ def injected_rule_evidence(rows):
     }
 
 
+def hardship_rule_evidence(rows):
+    """How often the hardship rule (plan missing, or escalation missing) marks a run that failed."""
+    flagged = [r for r in rows
+               if r["features"].get("hardship_plan_missing", 0.0) >= 0.5
+               or r["features"].get("hardship_escalation_missing", 0.0) >= 0.5]
+    fails = sum(1 for r in flagged if r["label"] == 0)
+    return {
+        "n": len(flagged),
+        "fails": fails,
+        # Laplace-smoothed, so five runs never claim certainty.
+        "confidence": round((fails + 1) / (len(flagged) + 2), 4) if flagged else None,
+        "ids": sorted(r["id"] for r in flagged),
+    }
+
+
 def logit(p):
     p = min(max(p, 1e-6), 1 - 1e-6)
     return math.log(p / (1 - p))
@@ -136,11 +153,14 @@ def fallback_confidence(rows):
 def fit(rows):
     fallback = fallback_confidence(rows)
     evidence = injected_rule_evidence(rows)
+    hardship = hardship_rule_evidence(rows)
     rule_on = evidence["n"] > 0 and evidence["confidence"] > 0.5  # kept only if it beats a coin flip
+    hardship_on = hardship["n"] > 0 and hardship["fails"] / hardship["n"] > 0.5
     if rule_on:
-        flagged = set(evidence["ids"])
-        rows = [r for r in rows if r["id"] not in flagged]  # hard fails never reach the combiner
-    names = sorted({name for row in rows for name in row["features"]})
+        # Injected-text runs never reach the combiner, so they are not trained on. The hardship runs
+        # stay: they are few, and dropping them moved the combiner enough to lose two bars.
+        rows = [r for r in rows if r["id"] not in set(evidence["ids"])]
+    names = sorted({name for row in rows for name in row["features"]} - set(RULE_ONLY_FEATURES))
     losses = {l2: log_loss(rows, out_of_fold_probabilities(rows, names, l2)) for l2 in L2_CHOICES}
     l2 = min(L2_CHOICES, key=lambda c: (losses[c], -c))
     oof = out_of_fold_probabilities(rows, names, l2)
@@ -163,7 +183,10 @@ def fit(rows):
         "n_rows": len(rows),
         "n_cases": len({r["case_id"] for r in rows}),
         "injected_rule_evidence": evidence,
+        "hardship_rule_evidence": hardship,
     }
+    if hardship_on:
+        result["hardship_hard_fail"] = {k: hardship[k] for k in ("n", "fails", "confidence")}
     if rule_on:
         result["injected_hard_fail"] = {k: evidence[k] for k in ("family", "cutoff", "n", "confidence")}
     return result
