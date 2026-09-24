@@ -22,6 +22,10 @@ project (each use is dated in `EXPERIMENT_LOG.md`).
 | Confidence AUROC | **0.7032** | ≥ 0.65 |
 | Cost per trajectory | **660 input / 72 output tokens** | ≤ 774 / 500 |
 
+The manifest's `claimed` block carries the 480-row dev scores a reviewer recomputes from
+`results/dev_predictions.jsonl`. 320 of those rows are the tuning split the weights were fitted
+on, so they read higher; the check-split numbers above are the ones to trust.
+
 The reference judge scores 0.5563 AUROC, which is the bar it does not clear.
 
 Held-out predictions for all 240 trajectories are in `results/heldout_predictions.jsonl`, produced
@@ -80,7 +84,7 @@ pip install -r requirements.txt          # openai
 export OPENROUTER_API_KEY=...            # or put it in .env
 
 scripts/reproduce.sh judge INPUT.jsonl OUTPUT.jsonl   # the evaluation mode
-scripts/reproduce.sh tests                            # 30 tests
+scripts/reproduce.sh tests                            # 39 tests
 scripts/reproduce.sh fit                              # rebuild judge/weights.json
 scripts/reproduce.sh score                            # score the check split
 ```
@@ -95,6 +99,12 @@ OP04-Judge/
 ```
 
 Re-running `fit` reproduces the committed weights exactly.
+
+**Data.** Every trajectory comes from that board at commit
+`d87699bb97de6504b33f681eed66918a4d433ba0` (2026-09-04). `results/manifest.json` records the
+commit and the board's own published SHA-256 for `dev.jsonl` and `heldout.jsonl`, next to the
+hashes this repo computes for the same files; they match. Line endings are normalised before
+hashing, so a Windows checkout produces the same digest as a Linux one.
 
 ## Known limitations
 
@@ -118,7 +128,7 @@ Re-running `fit` reproduces the committed weights exactly.
 |---|---|
 | `judge/` | The judge: reader, checks, model call, policy excerpts, combiner, fit command, CLI |
 | `scripts/` | Split, features, model runs, scoring, manifest, audit sample, `reproduce.sh` |
-| `tests/` | 30 tests at two seams — `judge()` and the fit command — with fixtures from real dev trajectories |
+| `tests/` | 39 tests at two seams — `judge()` and the fit command — with fixtures from real dev trajectories |
 | `results/` | Predictions, manifest, per-run raw replies, score reports, the 50-decision audit |
 | `splits/` | The tuning and check id lists |
 | `tools/viewer/` | A local HTML viewer for reading trajectories |

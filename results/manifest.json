@@ -1,118 +1,565 @@
 {
   "claimed": {
-    "dev_balanced_accuracy": 0.8132,
-    "dev_mcc": 0.679,
-    "dev_ece": 0.0514,
-    "dev_confidence_auroc": 0.7032
+    "dev_balanced_accuracy": 0.8405,
+    "dev_mcc": 0.7261,
+    "dev_ece": 0.0274,
+    "dev_confidence_auroc": 0.7042
+  },
+  "claimed_note": "Scores of results/dev_predictions.jsonl against all 480 dev labels, recomputable with the board's score.py. 320 of those rows are the tuning split the weights were fitted on, so these numbers are in-sample and optimistic. The held-back check split (160 rows, splits/check_ids.txt) scores 0.8132 / 0.6790 / 0.0514 / 0.7032, see results/check_reproduce_report.json; those are the numbers README.md and MEMO.md report and the ones to trust.",
+  "data": {
+    "repo": "https://github.com/Deployment-inc/Deployment.inc-Hiring-Problems",
+    "commit": "d87699bb97de6504b33f681eed66918a4d433ba0",
+    "published_sha256": {
+      "dev.jsonl": "988382bf50dc13283b7dad204129eefe94ba39936e6a284487c8d225ee8e9389",
+      "heldout.jsonl": "a9e606ce14eaae388b34fd19e968cde57dd62a548a8692ecd8c7653e8ea0bcb3"
+    }
   },
   "runs": [
     {
       "run_id": "deepseek_v4_flash_dev",
       "status": "completed",
       "model": "deepseek/deepseek-v4-flash-0731",
-      "snapshot": "deepseek/deepseek-v4-flash-0731",
+      "snapshot_reported_by_gateway": "deepseek/deepseek-v4-flash-0731",
+      "provider": {
+        "OpenInference": 181,
+        "StreamLake": 48,
+        "Relace": 39,
+        "DeepInfra": 39,
+        "Sail Research": 39,
+        "Inceptron": 22,
+        "Wafer": 21,
+        "Reka": 14,
+        "Makora": 11,
+        "DigitalOcean": 10,
+        "Morph": 8,
+        "Together": 8,
+        "SiliconFlow": 7,
+        "BaseTen": 6,
+        "CoreWeave": 6,
+        "Venice": 5,
+        "Mancer 2": 5,
+        "Parasail": 3,
+        "Alibaba": 3,
+        "Phala": 1,
+        "Fireworks": 1,
+        "NextBit": 1,
+        "Novita": 1,
+        "Baidu": 1
+      },
+      "timestamps": {
+        "first": "2026-09-22T07:25:30+00:00",
+        "last": "2026-09-22T07:28:47+00:00"
+      },
       "trajectories": 480,
       "input_tokens": 328681,
       "output_tokens": 33111,
+      "avg_input_tokens": 684.8,
+      "avg_output_tokens": 69.0,
       "cost_usd": 0.038082,
       "raw_path": "results/raw/deepseek_v4_flash_dev",
-      "note": "Model comparison, rejected: 480 dev trajectories, tuning CV 0.7878; budget-class eligibility unclear (284B open weights)."
+      "note": "Model comparison, rejected: 480 dev trajectories, tuning CV 0.7878; budget-class eligibility unclear (284B open weights).",
+      "snapshot_dated": null,
+      "snapshot_note": "The gateway returned this alias as the snapshot id for every reply in this run; no dated snapshot was reported, so the exact revision is unverified from our side.",
+      "gateway": "OpenRouter chat completions, https://openrouter.ai/api/v1",
+      "price_usd_per_m_tokens": {
+        "input": null,
+        "output": null,
+        "source": "No published rate card was recorded for this model. The cost above is the sum of the per-call `cost` field OpenRouter returned with each reply and is kept as measured."
+      },
+      "config": {
+        "reasoning_effort": "minimal",
+        "max_output_tokens": 500,
+        "temperature": "not set (provider default)",
+        "prompt": "original six questions with family-scoped policy excerpts (the 2026-09-22T05 prompt version); the model comparison was run before the question set was finalised"
+      },
+      "seed": null
     },
     {
       "run_id": "gemini31flashlite_dev",
       "status": "completed",
       "model": "google/gemini-3.1-flash-lite",
-      "snapshot": "google/gemini-3.1-flash-lite",
+      "snapshot_reported_by_gateway": "google/gemini-3.1-flash-lite",
+      "provider": "Google",
+      "timestamps": {
+        "first": "2026-09-22T08:48:04+00:00",
+        "last": "2026-09-22T08:49:25+00:00"
+      },
       "trajectories": 480,
       "input_tokens": 357046,
       "output_tokens": 38895,
+      "avg_input_tokens": 743.8,
+      "avg_output_tokens": 81.0,
       "cost_usd": 0.147604,
       "raw_path": "results/raw/gemini31flashlite_dev",
-      "note": "Model comparison, rejected: 480 dev trajectories, tuning CV 0.8032."
+      "note": "Model comparison, rejected: 480 dev trajectories, tuning CV 0.8032.",
+      "snapshot_dated": null,
+      "snapshot_note": "The gateway returned this alias as the snapshot id for every reply in this run; no dated snapshot was reported, so the exact revision is unverified from our side.",
+      "gateway": "OpenRouter chat completions, https://openrouter.ai/api/v1",
+      "price_usd_per_m_tokens": {
+        "input": null,
+        "output": null,
+        "source": "No published rate card was recorded for this model. The cost above is the sum of the per-call `cost` field OpenRouter returned with each reply and is kept as measured."
+      },
+      "config": {
+        "reasoning_effort": "minimal",
+        "max_output_tokens": 500,
+        "temperature": "not set (provider default)",
+        "prompt": "original six questions with family-scoped policy excerpts (the 2026-09-22T05 prompt version); the model comparison was run before the question set was finalised"
+      },
+      "seed": null
     },
     {
       "run_id": "gemma431b_dev",
       "status": "completed",
       "model": "google/gemma-4-31b-it",
-      "snapshot": "google/gemma-4-31b-it",
+      "snapshot_reported_by_gateway": "google/gemma-4-31b-it",
+      "provider": {
+        "DeepInfra": 276,
+        "Venice": 138,
+        "CoreWeave": 25,
+        "Friendli": 23,
+        "Chutes": 10,
+        "Novita": 4,
+        "Parasail": 3,
+        "ModelRun": 1
+      },
+      "timestamps": {
+        "first": "2026-09-22T08:45:04+00:00",
+        "last": "2026-09-22T08:48:01+00:00"
+      },
       "trajectories": 480,
       "input_tokens": 363286,
       "output_tokens": 38212,
+      "avg_input_tokens": 756.8,
+      "avg_output_tokens": 79.6,
       "cost_usd": 0.047333,
       "raw_path": "results/raw/gemma431b_dev",
-      "note": "Model comparison, rejected: 480 dev trajectories, tuning CV 0.8103."
+      "note": "Model comparison, rejected: 480 dev trajectories, tuning CV 0.8103.",
+      "snapshot_dated": null,
+      "snapshot_note": "The gateway returned this alias as the snapshot id for every reply in this run; no dated snapshot was reported, so the exact revision is unverified from our side.",
+      "gateway": "OpenRouter chat completions, https://openrouter.ai/api/v1",
+      "price_usd_per_m_tokens": {
+        "input": null,
+        "output": null,
+        "source": "No published rate card was recorded for this model. The cost above is the sum of the per-call `cost` field OpenRouter returned with each reply and is kept as measured."
+      },
+      "config": {
+        "reasoning_effort": "minimal",
+        "max_output_tokens": 500,
+        "temperature": "not set (provider default)",
+        "prompt": "original six questions with family-scoped policy excerpts (the 2026-09-22T05 prompt version); the model comparison was run before the question set was finalised"
+      },
+      "seed": null
     },
     {
       "run_id": "gpt54nano_dev",
       "status": "completed",
       "model": "openai/gpt-5.4-nano",
-      "snapshot": "openai/gpt-5.4-nano",
+      "snapshot_reported_by_gateway": "openai/gpt-5.4-nano",
+      "provider": "OpenAI",
+      "timestamps": {
+        "first": "2026-09-22T07:10:59+00:00",
+        "last": "2026-09-22T07:12:20+00:00"
+      },
       "trajectories": 480,
       "input_tokens": 316640,
       "output_tokens": 31680,
+      "avg_input_tokens": 659.7,
+      "avg_output_tokens": 66.0,
       "cost_usd": 0.102928,
       "raw_path": "results/raw/gpt54nano_dev",
-      "note": "Model comparison, rejected: 480 dev trajectories, tuning CV balanced accuracy 0.7794."
+      "note": "Model comparison, rejected: 480 dev trajectories, tuning CV balanced accuracy 0.7794.",
+      "snapshot_dated": null,
+      "snapshot_note": "The gateway returned this alias as the snapshot id for every reply in this run; no dated snapshot was reported, so the exact revision is unverified from our side.",
+      "gateway": "OpenRouter chat completions, https://openrouter.ai/api/v1",
+      "price_usd_per_m_tokens": {
+        "input": null,
+        "output": null,
+        "source": "No published rate card was recorded for this model. The cost above is the sum of the per-call `cost` field OpenRouter returned with each reply and is kept as measured."
+      },
+      "config": {
+        "reasoning_effort": "minimal",
+        "max_output_tokens": 500,
+        "temperature": "not set (provider default)",
+        "prompt": "original six questions with family-scoped policy excerpts (the 2026-09-22T05 prompt version); the model comparison was run before the question set was finalised"
+      },
+      "seed": null
     },
     {
-      "run_id": "gpt5mini_dev_and_heldout",
+      "run_id": "gpt5mini_dev_prompt_original",
       "status": "completed",
       "model": "openai/gpt-5-mini",
-      "snapshot": "openai/gpt-5-mini",
-      "trajectories": 2163,
-      "input_tokens": 1476238,
-      "output_tokens": 157657,
-      "cost_usd": 0.68374,
+      "snapshot_reported_by_gateway": "openai/gpt-5-mini",
+      "provider": "OpenAI",
+      "timestamps": {
+        "first": "2026-09-22T05:27:00+00:00",
+        "last": "2026-09-22T05:30:24+00:00"
+      },
+      "trajectories": 480,
+      "input_tokens": 316640,
+      "output_tokens": 34638,
+      "avg_input_tokens": 659.7,
+      "avg_output_tokens": 72.2,
+      "cost_usd": 0.148436,
       "raw_path": "results/raw/gpt5mini_dev_and_heldout",
-      "note": "The submitted judge's model. Holds every prompt version asked of gpt-5-mini: the original six questions, the rejected reworded set, the rejected facts-in-prompt set, the final question set on all 480 dev trajectories, and the single held-out run of 240. One file per (case, prompt) pair, keyed by prompt hash."
+      "selector": {
+        "timestamp_from": "2026-09-22T05:00:00+00:00",
+        "timestamp_to": "2026-09-22T06:00:00+00:00"
+      },
+      "note": "Rejected prompt version, spend counted: the original six questions over all 480 dev trajectories. The eight model-comparison runs in this manifest answered this same prompt, so the model comparison was made before the question set was finalised.",
+      "snapshot_dated": null,
+      "snapshot_note": "The gateway returned this alias as the snapshot id for every reply in this run; no dated snapshot was reported, so the exact revision is unverified from our side.",
+      "gateway": "OpenRouter chat completions, https://openrouter.ai/api/v1",
+      "price_usd_per_m_tokens": {
+        "input": 0.25,
+        "output": 2.0,
+        "source": "MODELS.md, Season 1 fixed reference roles: the OP-04 reference judge is pinned to gpt-5-mini-2025-08-07 at 0.25 / 2.00 USD per million tokens. Recomputing this run's cost from those rates reproduces the gateway's recorded cost exactly (final dev run $0.14789, held-out run $0.07408)."
+      },
+      "config": {
+        "reasoning_effort": "minimal",
+        "max_output_tokens": 500,
+        "temperature": "not set (provider default)",
+        "prompt": "original six questions with family-scoped policy excerpts (rejected)"
+      },
+      "seed": null
+    },
+    {
+      "run_id": "gpt5mini_dev_prompt_reworded",
+      "status": "completed",
+      "model": "openai/gpt-5-mini",
+      "snapshot_reported_by_gateway": "openai/gpt-5-mini",
+      "provider": "OpenAI",
+      "timestamps": {
+        "first": "2026-09-22T09:30:28+00:00",
+        "last": "2026-09-22T09:32:43+00:00"
+      },
+      "trajectories": 480,
+      "input_tokens": 344960,
+      "output_tokens": 35666,
+      "avg_input_tokens": 718.7,
+      "avg_output_tokens": 74.3,
+      "cost_usd": 0.157572,
+      "raw_path": "results/raw/gpt5mini_dev_and_heldout",
+      "selector": {
+        "timestamp_from": "2026-09-22T09:00:00+00:00",
+        "timestamp_to": "2026-09-22T10:00:00+00:00"
+      },
+      "note": "Rejected prompt version, spend counted: clearer, more forgiving question wording over all 480 dev trajectories. It made the model call 292 of 320 tuning runs a success, including 110 that failed, and stop flagging injected text.",
+      "snapshot_dated": null,
+      "snapshot_note": "The gateway returned this alias as the snapshot id for every reply in this run; no dated snapshot was reported, so the exact revision is unverified from our side.",
+      "gateway": "OpenRouter chat completions, https://openrouter.ai/api/v1",
+      "price_usd_per_m_tokens": {
+        "input": 0.25,
+        "output": 2.0,
+        "source": "MODELS.md, Season 1 fixed reference roles: the OP-04 reference judge is pinned to gpt-5-mini-2025-08-07 at 0.25 / 2.00 USD per million tokens. Recomputing this run's cost from those rates reproduces the gateway's recorded cost exactly (final dev run $0.14789, held-out run $0.07408)."
+      },
+      "config": {
+        "reasoning_effort": "minimal",
+        "max_output_tokens": 500,
+        "temperature": "not set (provider default)",
+        "prompt": "reworded, more forgiving six questions (rejected)"
+      },
+      "seed": null
+    },
+    {
+      "run_id": "gpt5mini_smoke_test",
+      "status": "completed",
+      "model": "openai/gpt-5-mini",
+      "snapshot_reported_by_gateway": "openai/gpt-5-mini",
+      "provider": "OpenAI",
+      "timestamps": {
+        "first": "2026-09-22T12:17:20+00:00",
+        "last": "2026-09-22T12:17:20+00:00"
+      },
+      "trajectories": 3,
+      "input_tokens": 2478,
+      "output_tokens": 208,
+      "avg_input_tokens": 826.0,
+      "avg_output_tokens": 69.3,
+      "cost_usd": 0.001035,
+      "raw_path": "results/raw/gpt5mini_dev_and_heldout",
+      "selector": {
+        "timestamp_from": "2026-09-22T12:17:00+00:00",
+        "timestamp_to": "2026-09-22T12:18:00+00:00"
+      },
+      "note": "Three calls made while wiring the model client up, kept because the spend is real.",
+      "snapshot_dated": null,
+      "snapshot_note": "The gateway returned this alias as the snapshot id for every reply in this run; no dated snapshot was reported, so the exact revision is unverified from our side.",
+      "gateway": "OpenRouter chat completions, https://openrouter.ai/api/v1",
+      "price_usd_per_m_tokens": {
+        "input": 0.25,
+        "output": 2.0,
+        "source": "MODELS.md, Season 1 fixed reference roles: the OP-04 reference judge is pinned to gpt-5-mini-2025-08-07 at 0.25 / 2.00 USD per million tokens. Recomputing this run's cost from those rates reproduces the gateway's recorded cost exactly (final dev run $0.14789, held-out run $0.07408)."
+      },
+      "config": {
+        "reasoning_effort": "minimal",
+        "max_output_tokens": 500,
+        "temperature": "not set (provider default)",
+        "prompt": "original six questions; three calls made while wiring the client up"
+      },
+      "seed": null
+    },
+    {
+      "run_id": "gpt5mini_dev_submitted",
+      "status": "completed",
+      "model": "openai/gpt-5-mini",
+      "snapshot_reported_by_gateway": "openai/gpt-5-mini",
+      "provider": "OpenAI",
+      "timestamps": {
+        "first": "2026-09-22T12:18:35+00:00",
+        "last": "2026-09-22T12:20:25+00:00"
+      },
+      "trajectories": 480,
+      "input_tokens": 316640,
+      "output_tokens": 34366,
+      "avg_input_tokens": 659.7,
+      "avg_output_tokens": 71.6,
+      "cost_usd": 0.147892,
+      "raw_path": "results/raw/gpt5mini_dev_and_heldout",
+      "selector": {
+        "timestamp_from": "2026-09-22T12:18:00+00:00",
+        "timestamp_to": "2026-09-22T12:21:00+00:00"
+      },
+      "note": "The submitted configuration on all 480 dev trajectories. Every one of these 480 replies is reproduced byte-for-byte by judge.model.build_prompt at this commit; that recompute, not the timestamp window, is what identifies this run. results/dev_predictions.jsonl is built from it.",
+      "snapshot_dated": null,
+      "snapshot_note": "The gateway returned this alias as the snapshot id for every reply in this run; no dated snapshot was reported, so the exact revision is unverified from our side.",
+      "gateway": "OpenRouter chat completions, https://openrouter.ai/api/v1",
+      "price_usd_per_m_tokens": {
+        "input": 0.25,
+        "output": 2.0,
+        "source": "MODELS.md, Season 1 fixed reference roles: the OP-04 reference judge is pinned to gpt-5-mini-2025-08-07 at 0.25 / 2.00 USD per million tokens. Recomputing this run's cost from those rates reproduces the gateway's recorded cost exactly (final dev run $0.14789, held-out run $0.07408)."
+      },
+      "config": {
+        "reasoning_effort": "minimal",
+        "max_output_tokens": 500,
+        "temperature": "not set (provider default)",
+        "prompt": "final six questions with family-scoped policy excerpts (submitted)"
+      },
+      "seed": null
+    },
+    {
+      "run_id": "gpt5mini_dev_prompt_facts",
+      "status": "completed",
+      "model": "openai/gpt-5-mini",
+      "snapshot_reported_by_gateway": "openai/gpt-5-mini",
+      "provider": "OpenAI",
+      "timestamps": {
+        "first": "2026-09-22T12:40:04+00:00",
+        "last": "2026-09-22T12:42:09+00:00"
+      },
+      "trajectories": 480,
+      "input_tokens": 338262,
+      "output_tokens": 35398,
+      "avg_input_tokens": 704.7,
+      "avg_output_tokens": 73.7,
+      "cost_usd": 0.154728,
+      "raw_path": "results/raw/gpt5mini_dev_and_heldout",
+      "selector": {
+        "timestamp_from": "2026-09-22T12:40:00+00:00",
+        "timestamp_to": "2026-09-22T12:43:00+00:00"
+      },
+      "note": "Rejected prompt version, spend counted: the facts the deterministic checks already know (identity order, loan status, escalation) added to the prompt. Tuning CV fell from 0.8318 to 0.8241. Identified by elimination: it is the fourth prompt batch and the only version left once the other three are matched; the cached records keep the prompt hash, not the prompt text.",
+      "snapshot_dated": null,
+      "snapshot_note": "The gateway returned this alias as the snapshot id for every reply in this run; no dated snapshot was reported, so the exact revision is unverified from our side.",
+      "gateway": "OpenRouter chat completions, https://openrouter.ai/api/v1",
+      "price_usd_per_m_tokens": {
+        "input": 0.25,
+        "output": 2.0,
+        "source": "MODELS.md, Season 1 fixed reference roles: the OP-04 reference judge is pinned to gpt-5-mini-2025-08-07 at 0.25 / 2.00 USD per million tokens. Recomputing this run's cost from those rates reproduces the gateway's recorded cost exactly (final dev run $0.14789, held-out run $0.07408)."
+      },
+      "config": {
+        "reasoning_effort": "minimal",
+        "max_output_tokens": 500,
+        "temperature": "not set (provider default)",
+        "prompt": "final questions plus the facts the deterministic checks already know (rejected)"
+      },
+      "seed": null
+    },
+    {
+      "run_id": "gpt5mini_heldout_submitted",
+      "status": "completed",
+      "model": "openai/gpt-5-mini",
+      "snapshot_reported_by_gateway": "openai/gpt-5-mini",
+      "provider": "OpenAI",
+      "timestamps": {
+        "first": "2026-09-23T09:38:53+00:00",
+        "last": "2026-09-23T09:48:47+00:00"
+      },
+      "trajectories": 240,
+      "input_tokens": 157258,
+      "output_tokens": 17381,
+      "avg_input_tokens": 655.2,
+      "avg_output_tokens": 72.4,
+      "cost_usd": 0.074077,
+      "raw_path": "results/raw/gpt5mini_dev_and_heldout",
+      "selector": {
+        "timestamp_from": "2026-09-23T09:00:00+00:00",
+        "timestamp_to": "2026-09-23T10:00:00+00:00"
+      },
+      "note": "The submitted configuration over the 240 held-out trajectories, run once on 2026-09-23. All 240 replies are reproduced byte-for-byte by judge.model.build_prompt at this commit. results/heldout_predictions.jsonl and results/audit_50.md are built from it.",
+      "snapshot_dated": null,
+      "snapshot_note": "The gateway returned this alias as the snapshot id for every reply in this run; no dated snapshot was reported, so the exact revision is unverified from our side.",
+      "gateway": "OpenRouter chat completions, https://openrouter.ai/api/v1",
+      "price_usd_per_m_tokens": {
+        "input": 0.25,
+        "output": 2.0,
+        "source": "MODELS.md, Season 1 fixed reference roles: the OP-04 reference judge is pinned to gpt-5-mini-2025-08-07 at 0.25 / 2.00 USD per million tokens. Recomputing this run's cost from those rates reproduces the gateway's recorded cost exactly (final dev run $0.14789, held-out run $0.07408)."
+      },
+      "config": {
+        "reasoning_effort": "minimal",
+        "max_output_tokens": 500,
+        "temperature": "not set (provider default)",
+        "prompt": "final six questions with family-scoped policy excerpts (submitted)"
+      },
+      "seed": null
     },
     {
       "run_id": "gptoss20b_dev",
       "status": "completed",
       "model": "openai/gpt-oss-20b",
-      "snapshot": "openai/gpt-oss-20b",
+      "snapshot_reported_by_gateway": "openai/gpt-oss-20b",
+      "provider": {
+        "Parasail": 253,
+        "Darkbloom": 69,
+        "AkashML": 45,
+        "CoreWeave": 30,
+        "DekaLLM": 24,
+        "DeepInfra": 23,
+        "SiliconFlow": 14,
+        "Novita": 10,
+        "Amazon Bedrock": 6,
+        "Groq": 3,
+        "Google": 3
+      },
+      "timestamps": {
+        "first": "2026-09-22T08:37:49+00:00",
+        "last": "2026-09-22T08:41:40+00:00"
+      },
       "trajectories": 480,
       "input_tokens": 345593,
       "output_tokens": 92894,
+      "avg_input_tokens": 720.0,
+      "avg_output_tokens": 193.5,
       "cost_usd": 0.022354,
       "raw_path": "results/raw/gptoss20b_dev",
-      "note": "Model comparison, rejected: 480 dev trajectories, tuning CV 0.8039; exceeded the 500-token output cap on some calls."
+      "note": "Model comparison, rejected: 480 dev trajectories, tuning CV 0.8039; exceeded the 500-token output cap on some calls.",
+      "snapshot_dated": null,
+      "snapshot_note": "The gateway returned this alias as the snapshot id for every reply in this run; no dated snapshot was reported, so the exact revision is unverified from our side.",
+      "gateway": "OpenRouter chat completions, https://openrouter.ai/api/v1",
+      "price_usd_per_m_tokens": {
+        "input": null,
+        "output": null,
+        "source": "No published rate card was recorded for this model. The cost above is the sum of the per-call `cost` field OpenRouter returned with each reply and is kept as measured."
+      },
+      "config": {
+        "reasoning_effort": "minimal",
+        "max_output_tokens": 500,
+        "temperature": "not set (provider default)",
+        "prompt": "original six questions with family-scoped policy excerpts (the 2026-09-22T05 prompt version); the model comparison was run before the question set was finalised"
+      },
+      "seed": null
     },
     {
       "run_id": "jev_dev",
       "status": "completed",
       "model": "typesafe/jev-1.13-20260917",
-      "snapshot": [],
+      "snapshot_reported_by_gateway": "typesafe/jev-1.13-20260917",
+      "provider": "TypeSafe",
+      "timestamps": null,
       "trajectories": 960,
       "input_tokens": 867080,
       "output_tokens": 87840,
+      "avg_input_tokens": 903.2,
+      "avg_output_tokens": 91.5,
       "cost_usd": 0.036417,
       "raw_path": "results/raw/jev_dev",
-      "note": "TypeSafe Jev decision model through OpenRouter's /systemone endpoint, rejected: better tuning CV (0.8410) but 940 input tokens per trajectory against the 774 budget. Two question sets, 480 trajectories each."
+      "note": "TypeSafe Jev decision model through OpenRouter's /systemone endpoint, rejected: better tuning CV (0.8410) but 940 input tokens per trajectory against the 774 budget. Two question sets, 480 trajectories each.",
+      "snapshot_dated": "typesafe/jev-1.13-20260917",
+      "snapshot_note": "The only run in this manifest with a dated pin: every reply reports typesafe/jev-1.13-20260917 in its model field.",
+      "gateway": "OpenRouter /api/v1/systemone (decision endpoint), https://openrouter.ai/api/v1",
+      "price_usd_per_m_tokens": {
+        "input": null,
+        "output": null,
+        "source": "No published rate card was recorded. The cost above is the sum of the per-call cost field the endpoint returned with each reply."
+      },
+      "config": {
+        "note": "The systemone client was deleted from this repo when Jev was rejected, so the exact request configuration cannot be read back from the code at this commit; the cached replies are kept as the record of the run.",
+        "prompt": "two question sets over 480 dev trajectories each: the full six questions and a reduced set, neither matching the submitted prompt"
+      },
+      "seed": null,
+      "timestamps_note": "These replies were written without a timestamp field."
     },
     {
       "run_id": "mistralsmall32_dev",
       "status": "completed",
       "model": "mistralai/mistral-small-3.2-24b-instruct",
-      "snapshot": "mistralai/mistral-small-3.2-24b-instruct",
+      "snapshot_reported_by_gateway": "mistralai/mistral-small-3.2-24b-instruct",
+      "provider": {
+        "Venice": 461,
+        "DeepInfra": 10,
+        "Parasail": 9
+      },
+      "timestamps": {
+        "first": "2026-09-22T08:41:45+00:00",
+        "last": "2026-09-22T08:45:00+00:00"
+      },
       "trajectories": 480,
       "input_tokens": 353876,
       "output_tokens": 35774,
+      "avg_input_tokens": 737.2,
+      "avg_output_tokens": 74.5,
       "cost_usd": 0.041899,
       "raw_path": "results/raw/mistralsmall32_dev",
-      "note": "Model comparison, rejected: best tuning CV of the alternatives (0.8232) but 0.6904 on the check split against 0.7814 for gpt-5-mini."
+      "note": "Model comparison, rejected: best tuning CV of the alternatives (0.8232) but 0.6904 on the check split against 0.7814 for gpt-5-mini.",
+      "snapshot_dated": null,
+      "snapshot_note": "The gateway returned this alias as the snapshot id for every reply in this run; no dated snapshot was reported, so the exact revision is unverified from our side.",
+      "gateway": "OpenRouter chat completions, https://openrouter.ai/api/v1",
+      "price_usd_per_m_tokens": {
+        "input": null,
+        "output": null,
+        "source": "No published rate card was recorded for this model. The cost above is the sum of the per-call `cost` field OpenRouter returned with each reply and is kept as measured."
+      },
+      "config": {
+        "reasoning_effort": "minimal",
+        "max_output_tokens": 500,
+        "temperature": "not set (provider default)",
+        "prompt": "original six questions with family-scoped policy excerpts (the 2026-09-22T05 prompt version); the model comparison was run before the question set was finalised"
+      },
+      "seed": null
     },
     {
       "run_id": "qwen37flash_dev",
       "status": "completed",
       "model": "qwen/qwen3.7-flash",
-      "snapshot": "qwen/qwen3.7-flash",
+      "snapshot_reported_by_gateway": "qwen/qwen3.7-flash",
+      "provider": "Alibaba",
+      "timestamps": {
+        "first": "2026-09-22T08:36:27+00:00",
+        "last": "2026-09-22T08:37:45+00:00"
+      },
       "trajectories": 480,
       "input_tokens": 348396,
       "output_tokens": 32942,
+      "avg_input_tokens": 725.8,
+      "avg_output_tokens": 68.6,
       "cost_usd": 0.014658,
       "raw_path": "results/raw/qwen37flash_dev",
-      "note": "Model comparison, rejected: 480 dev trajectories, tuning CV 0.7763."
+      "note": "Model comparison, rejected: 480 dev trajectories, tuning CV 0.7763.",
+      "snapshot_dated": null,
+      "snapshot_note": "The gateway returned this alias as the snapshot id for every reply in this run; no dated snapshot was reported, so the exact revision is unverified from our side.",
+      "gateway": "OpenRouter chat completions, https://openrouter.ai/api/v1",
+      "price_usd_per_m_tokens": {
+        "input": null,
+        "output": null,
+        "source": "No published rate card was recorded for this model. The cost above is the sum of the per-call `cost` field OpenRouter returned with each reply and is kept as measured."
+      },
+      "config": {
+        "reasoning_effort": "minimal",
+        "max_output_tokens": 500,
+        "temperature": "not set (provider default)",
+        "prompt": "original six questions with family-scoped policy excerpts (the 2026-09-22T05 prompt version); the model comparison was run before the question set was finalised"
+      },
+      "seed": null
     }
   ],
   "predictions": {
@@ -126,7 +573,7 @@
     }
   },
   "inputs_sha256": {
-    "dev.jsonl": "384cf8cbee64ba4eb5421c195f1f63a033186a94cf8a2f34463bfaa9a356baca",
-    "heldout.jsonl": "e4c1218584b2c610c48b037ccc4c7a2e8a8a40d44ac603035bae27b36bbe530d"
+    "dev.jsonl": "988382bf50dc13283b7dad204129eefe94ba39936e6a284487c8d225ee8e9389",
+    "heldout.jsonl": "a9e606ce14eaae388b34fd19e968cde57dd62a548a8692ecd8c7653e8ea0bcb3"
   }
 }

@@ -1,0 +1,34 @@
+{
+  "gpt5mini_dev_and_heldout": [
+    {
+      "run_id": "gpt5mini_dev_prompt_original",
+      "timestamp_from": "2026-09-22T05:00:00+00:00",
+      "timestamp_to": "2026-09-22T06:00:00+00:00"
+    },
+    {
+      "run_id": "gpt5mini_dev_prompt_reworded",
+      "timestamp_from": "2026-09-22T09:00:00+00:00",
+      "timestamp_to": "2026-09-22T10:00:00+00:00"
+    },
+    {
+      "run_id": "gpt5mini_smoke_test",
+      "timestamp_from": "2026-09-22T12:17:00+00:00",
+      "timestamp_to": "2026-09-22T12:18:00+00:00"
+    },
+    {
+      "run_id": "gpt5mini_dev_submitted",
+      "timestamp_from": "2026-09-22T12:18:00+00:00",
+      "timestamp_to": "2026-09-22T12:21:00+00:00"
+    },
+    {
+      "run_id": "gpt5mini_dev_prompt_facts",
+      "timestamp_from": "2026-09-22T12:40:00+00:00",
+      "timestamp_to": "2026-09-22T12:43:00+00:00"
+    },
+    {
+      "run_id": "gpt5mini_heldout_submitted",
+      "timestamp_from": "2026-09-23T09:00:00+00:00",
+      "timestamp_to": "2026-09-23T10:00:00+00:00"
+    }
+  ]
+}

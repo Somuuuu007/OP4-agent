@@ -42,11 +42,16 @@ provider's small tier, or open weights up to about 35B.
   was removing the policy text from what it sees, which would weaken the judge to meet a cost bar.
   Its eligibility was also unclear: a closed model of unknown size, in no named small tier.
 - DeepSeek V4 Flash was within noise of `gpt-5-mini` on tuning and four times cheaper, but has open
-  weights at 284B parameters, far above the ~35B line, and each call went to whichever of eight
-  hosts OpenRouter picked, which makes a rerun less reproducible.
+  weights at 284B parameters, far above the ~35B line, and each call went to whichever of the
+  twenty-four hosts OpenRouter picked, which makes a rerun less reproducible. The hosts and their
+  call counts are in `results/manifest.json`.
 
-**Chosen.** `gpt-5-mini`, alias `openai/gpt-5-mini`, which OpenRouter resolves to the pinned
-snapshot `gpt-5-mini-2025-08-07`. Measured at 660 input and 72 output tokens per trajectory.
+**Chosen.** `gpt-5-mini`, through OpenRouter's alias `openai/gpt-5-mini`. The gateway returned no
+dated snapshot id — every one of the 2,163 cached replies reports the alias again — so the exact
+revision is unverified from our side and the manifest says so. MODELS.md pins the OP-04 reference
+judge to `gpt-5-mini-2025-08-07` at 0.25 / 2.00 USD per million tokens, and recomputing this run's
+cost from those rates reproduces the gateway's own figure exactly. Measured at 660 input and 72
+output tokens per trajectory.
 
 **What would reverse it.** A budget-class model that beats `gpt-5-mini` **on the check split**, not
 only on tuning, while staying inside 774 input tokens, with a verifiable public price and a stable
