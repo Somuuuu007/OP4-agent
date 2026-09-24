@@ -1,1 +1,2 @@
-openai>=1.0
+# The version the runs under results/ were made with.
+openai==3.17.0

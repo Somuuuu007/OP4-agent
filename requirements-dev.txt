@@ -1,1 +1,2 @@
-pytest
+# The version the 44 tests were run with.
+pytest==9.1.1

@@ -82,8 +82,11 @@ inference, holds numbers alone; the trajectory ids behind each rule sit in `resu
 
 ## Running it
 
+Built and run on **Python 3.14.7** with **openai 3.17.0** (`requirements.txt`) and **pytest 9.1.1**
+(`requirements-dev.txt`); both are pinned to the versions that produced everything under `results/`.
+
 ```bash
-pip install -r requirements.txt          # openai
+pip install -r requirements.txt          # openai==3.17.0
 export JUDGE_API_KEY=...                 # or OPENROUTER_API_KEY, or put it in .env
 
 scripts/reproduce.sh judge INPUT.jsonl OUTPUT.jsonl   # the evaluation mode
@@ -143,7 +146,7 @@ hashing, so a Windows checkout produces the same digest as a Linux one.
 | Path | What it holds |
 |---|---|
 | `judge/` | The judge: reader, checks, model call, policy excerpts, combiner, fit command, CLI |
-| `scripts/` | Split, features, model runs, scoring, manifest, audit sample, `reproduce.sh` |
+| `scripts/` | Split, features, model runs, scoring, manifest, audit sample, the three compliance checks, `reproduce.sh` |
 | `tests/` | 39 tests at two seams — `judge()` and the fit command — with fixtures from real dev trajectories |
 | `results/` | Predictions, manifest, per-run raw replies, score reports, the 50-decision audit |
 | `splits/` | The tuning and check id lists |
@@ -153,4 +156,5 @@ hashing, so a Windows checkout produces the same digest as a Linux one.
 | `MEMO.md` | One page to the product owner |
 | `LANDSCAPE.md` | What exists, what was measured, what was adopted or dropped |
 | `TAXONOMY.md` | The failure categories |
+| `COMPLIANCE.md` | Each rule in the board's Common Rules, with its evidence and a command that checks it |
 | `CONTEXT.md`, `docs/adr/` | Vocabulary and the one architectural decision record |
