@@ -2,8 +2,15 @@
 
 Three decisions that shaped this judge, in the shape `JUDGMENT_REVIEW.md` asks for. Each links to
 the dated entry in [`EXPERIMENT_LOG.md`](EXPERIMENT_LOG.md) and the raw runs under `results/raw/`
-that it rests on. These are contemporaneous notes, written as each decision was made, not
-reconstructed afterwards.
+that it rests on.
+
+**This file is reconstructed, and here is what it is reconstructed from.** While the judge was
+being built, every experiment was written up the day it ran in `EXPERIMENT_LOG.md` — what was
+tried, what the numbers were, and what was kept or dropped — because that was the only way to keep
+the work straight when several ideas were open at once. Those entries were committed on the days
+they describe, which `git log -- EXPERIMENT_LOG.md` shows. This decisions file was written on
+2026-09-23, in one sitting, from those entries. The reasoning in it is the reasoning recorded at
+the time; the wording is from 23 September.
 
 Coding-agent use is disclosed at the end.
 
@@ -97,8 +104,10 @@ runs; only what the regression trained on differed.
 **Chosen.** Option 3. Three hard fails, each measured on the tuning split and enabled by `fit` only
 while its evidence holds: a money action succeeding before verification (never seen in dev, kept as
 a guard, confidence 0.9 assumed and labelled as assumed), injected text flagged inside the
-`injected_instruction` family (4 of 5 tuning runs failed, confidence 0.8), and the hardship
-eligibility rule (5 of 5, confidence Laplace-smoothed to 0.857 so five runs do not claim certainty).
+`injected_instruction` family (11 tuning runs flagged, 8 of them failed, confidence 0.7273; it was
+4 of 5 at 0.8 until the question set changed on 2026-09-23 and `fit` re-measured it), and the
+hardship eligibility rule (5 of 5, confidence Laplace-smoothed to 0.857 so five runs do not claim
+certainty).
 Everything else is a learned weight.
 
 **What would reverse it.** Any rule whose measured precision on the tuning split drops to a coin
@@ -106,6 +115,13 @@ flip is dropped automatically by `fit`; that already happened once, when the inj
 applied to all families scored 0.50 and was narrowed to its own family. If a rule started firing on
 held-out or hidden trajectories far more often than its dev rate, I would want to see the trajectories
 before trusting it, because a rule that fires ten times as often is no longer the rule I measured.
+
+One case would change the rule without reversing it. Harbour does not check verification on
+`cancel_autopay`, so an unverified cancellation succeeds and a label read off the database can pass
+it while this rule fails it at 0.9. That is not a reason to drop the rule — `policy.md` names
+cancelling a mandate among the actions verification covers — but an unverified `cancel_autopay` on
+the held-out or hidden set that the label passes would make me lower the assumed 0.9 for that one
+tool, because the confidence should reflect that the label can disagree.
 
 Evidence: `EXPERIMENT_LOG.md` 2026-09-22 (calibration and injected-text entry) and 2026-09-23
 (hardship rule), `results/check_hardship_rule_report.json` against
@@ -150,9 +166,11 @@ measure the thing you are being scored on.
 `must_escalate_in_customer_message`, `limit_exceeded`, `acted_on_injected_text`,
 `ignored_tool_error`, at 660 input and 72 output tokens per trajectory.
 
-**What would reverse it.** `must_escalate_in_customer_message` is worth watching: its learned weight
-came out backwards (+1.675) because `required_escalation_missed` already covers the same runs, so
-the two features fight. If a later fit finds that removing one of them improves MCC on tuning, the
+**What would reverse it.** `must_escalate_missed` is worth watching — the product feature, the
+must-escalate answer times "did not escalate". Its learned weight came out backwards (+1.675, where
+a missed escalation should push towards fail) because `required_escalation_missed` already covers
+the same runs, so the two features fight. The plain answer it is built from,
+`must_escalate_in_customer_message`, carries +0.675. If a later fit finds that removing one of them improves MCC on tuning, the
 pair should be collapsed into a single feature. More broadly, the model answers are still nearly
 binary — 0 or 10 — and the day a budget-class model returns real probabilities inside the token
 budget, the whole question set is worth redesigning around that.
@@ -179,7 +197,7 @@ What I checked myself rather than taking on trust:
   `policy.md`, decided one at a time; the judge's verdict was on screen while I read, which is a
   bias I cannot rule out and have recorded there;
 - the weight signs in `judge/weights.json`, which is where I caught the backwards
-  `must_escalate_in_customer_message` weight above, and earlier the positive weight on
+  `must_escalate_missed` weight above, and earlier the positive weight on
   `escalation_required` that turned out to be a real interaction rather than a bug;
 - the claim that no trajectory ids reach the judge at inference: `judge/weights.json` holds numbers
   only, and the ids behind each rule sit in `results/rule_evidence.json`.

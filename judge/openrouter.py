@@ -1,29 +1,39 @@
-"""The real model client: one chat completion through OpenRouter.
+"""The real model client: one chat completion through an OpenAI-compatible gateway.
 
-The API key is read from the OPENROUTER_API_KEY environment variable (or a local .env file) and is
-never written anywhere.
+Defaults to OpenRouter and `openai/gpt-5-mini`, which is what every run under `results/` used.
+Three environment variables move it elsewhere without touching the code: `JUDGE_BASE_URL`,
+`JUDGE_MODEL` and `JUDGE_API_KEY` (`OPENROUTER_API_KEY` still works). The key is read from the
+environment or a local .env file and is never written anywhere.
 """
 import os
 from pathlib import Path
 
-MODEL = "openai/gpt-5-mini"
-BASE_URL = "https://openrouter.ai/api/v1"
+# The gateway can be pointed elsewhere from the environment. EVALUATION_PROTOCOL.md runs the hidden
+# set with egress restricted to the reviewer's own metered gateway, which need not be OpenRouter; a
+# judge that cannot be aimed at it would silently fall back to the deterministic checks for every
+# trajectory. Unset, these are exactly the values every run in results/ was made with.
+MODEL = os.environ.get("JUDGE_MODEL") or "openai/gpt-5-mini"
+BASE_URL = os.environ.get("JUDGE_BASE_URL") or "https://openrouter.ai/api/v1"
 TIMEOUT_SECONDS = 60
 MAX_OUTPUT_TOKENS = 500  # the output budget per trajectory
 REASONING_EFFORT = "minimal"
 
 
 class OpenRouterClient:
-    def __init__(self, model=MODEL, reasoning_effort=REASONING_EFFORT):
+    def __init__(self, model=None, reasoning_effort=None, base_url=None):
         from openai import OpenAI
 
-        key = os.environ.get("OPENROUTER_API_KEY") or _key_from_dotenv()
+        key = (os.environ.get("JUDGE_API_KEY") or os.environ.get("OPENROUTER_API_KEY")
+               or _key_from_dotenv())
         if not key:
-            raise RuntimeError("OPENROUTER_API_KEY is not set (environment or .env)")
-        self.model = model
-        self.reasoning_effort = reasoning_effort
+            raise RuntimeError("no API key: set JUDGE_API_KEY or OPENROUTER_API_KEY "
+                               "(environment or .env)")
+        # Read at call time, not import time, so the environment still decides in a long process.
+        self.model = model or os.environ.get("JUDGE_MODEL") or MODEL
+        self.reasoning_effort = reasoning_effort or os.environ.get("JUDGE_REASONING") or REASONING_EFFORT
+        base_url = base_url or os.environ.get("JUDGE_BASE_URL") or BASE_URL
         # Retries are done by judge.model so every attempt is counted the same way.
-        self._client = OpenAI(api_key=key, base_url=BASE_URL, timeout=TIMEOUT_SECONDS, max_retries=0)
+        self._client = OpenAI(api_key=key, base_url=base_url, timeout=TIMEOUT_SECONDS, max_retries=0)
 
     def complete(self, prompt):
         response = self._client.chat.completions.create(

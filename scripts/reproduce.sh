@@ -7,10 +7,15 @@
 #   scripts/reproduce.sh score                              score the check split with the official score.py
 #   scripts/reproduce.sh all                                tests, fit, score
 #
-# Needs: Python 3.10+, `pip install -r requirements.txt`, and OPENROUTER_API_KEY in the
-# environment or in a .env file beside this repo. The judge calls openai/gpt-5-mini through
-# OpenRouter, one call per trajectory, and caches every reply under results/raw/, so a second run
-# over the same trajectories makes no calls and costs nothing.
+# Needs: Python 3.10+, `pip install -r requirements.txt`, and an API key in JUDGE_API_KEY or
+# OPENROUTER_API_KEY, in the environment or in a .env file beside this repo. The judge calls
+# openai/gpt-5-mini through OpenRouter, one call per trajectory, and caches every reply under
+# results/raw/, so a second run over the same trajectories makes no calls and costs nothing.
+#
+# To use a different gateway, set JUDGE_BASE_URL and JUDGE_MODEL (the model id in that gateway's
+# naming; on a plain OpenAI-compatible gateway, gpt-5-mini-2025-08-07). Unset, they are the values
+# every run under results/ was made with. An unreachable gateway is reported on stderr, one line
+# per trajectory, and the verdict falls back to the deterministic checks.
 #
 # `fit` and `score` also need the public challenge board checked out next to this repo:
 #   git clone https://github.com/Deployment-inc/Deployment.inc-Hiring-Problems

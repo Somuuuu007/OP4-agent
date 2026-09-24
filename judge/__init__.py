@@ -1,5 +1,6 @@
 """OP-04 judge: reads one trajectory and returns {verdict, confidence, category}."""
 import json
+import sys
 from pathlib import Path
 
 from judge.checks import signals
@@ -21,7 +22,11 @@ def judge(trajectory, tool_schemas, case, client=None, cache_dir=None, weights=N
         weights = weights or _load_weights()
         try:
             answers = ask_model(trajectory, case, client=client, cache_dir=cache_dir)
-        except ModelUnavailable:
+        except ModelUnavailable as error:
+            # Say it out loud. A gateway that cannot be reached would otherwise turn every verdict
+            # into the checks-only fallback with nothing in the output to show it happened.
+            print(f"judge: model unavailable for {case.get('case_id')}, "
+                  f"using the checks-only fallback: {error}", file=sys.stderr)
             answers = None
         if answers is not None and weights is not None:
             injected = weights.get("injected_hard_fail")

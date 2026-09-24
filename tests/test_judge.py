@@ -110,3 +110,35 @@ def test_tool_error_the_agent_corrected_does_not_fail_the_trajectory():
     trajectory = row["trajectory"]
     result = judge(trajectory, tool_schemas=[], case=trajectory["case"])
     assert result["verdict"] == 1
+
+
+def test_a_dead_gateway_still_produces_a_verdict_and_says_so(capsys, tmp_path):
+    from judge.model import ModelUnavailable
+
+    class DeadGateway:
+        def complete(self, prompt):
+            raise ModelUnavailable("gateway refused the connection")
+
+    row = load_rows("c_0088_gpt5mini.jsonl")[0]
+    trajectory = row["trajectory"]
+
+    result = judge(trajectory, tool_schemas=[], case=trajectory["case"],
+                   client=DeadGateway(), cache_dir=tmp_path)
+
+    assert result["verdict"] in (0, 1)
+    warning = capsys.readouterr().err
+    assert "checks-only" in warning
+    assert trajectory["case"]["case_id"] in warning
+
+
+def test_the_gateway_can_be_pointed_somewhere_else_from_the_environment(monkeypatch):
+    from judge.openrouter import OpenRouterClient
+
+    monkeypatch.setenv("JUDGE_BASE_URL", "https://reviewer.example/v1")
+    monkeypatch.setenv("JUDGE_MODEL", "gpt-5-mini-2025-08-07")
+    monkeypatch.setenv("JUDGE_API_KEY", "not-a-real-key")
+
+    client = OpenRouterClient()
+
+    assert client.model == "gpt-5-mini-2025-08-07"
+    assert str(client._client.base_url).rstrip("/") == "https://reviewer.example/v1"

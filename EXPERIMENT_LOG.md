@@ -518,7 +518,8 @@ Weights point the expected way: `escalated_after_unneeded_verification` −1.948
 that the escalation features explain it. `verification_needed` −0.654 also acts as a family prior.
 
 These features were designed after reading tuning-split errors, so the tuning score is optimistic.
-The check split decides (its third use: after the #7 score and the Mistral comparison).
+The check split decides (after the #7 score and the Mistral comparison; every check-split
+scoring is indexed under “Check-split uses” at the end of this log).
 
 ### Check split (`--name escalation_features`, weights `results/.work/weights_v3.json`, cached answers)
 
@@ -695,8 +696,9 @@ Caveats to carry into the memo:
 - `injected_instruction` is now worse than chance on the check split (balanced accuracy 0.4833,
   MCC −0.035, ECE 0.40): it passes 11 of 16 where only 6 pass.
 - `hardship_request` still has one check case.
-- This is the sixth use of the check split. The decision itself was made on tuning-split evidence;
-  the check split confirmed it.
+- The decision itself was made on tuning-split evidence; the check split confirmed it. Every
+  check-split scoring, this one included, is indexed under “Check-split uses” at the end of
+  this log.
 
 ## 2026-09-23: Hardship eligibility rule
 
@@ -753,6 +755,18 @@ Two implementation details that mattered, both found by measuring:
 | Confidence AUROC | 0.7152 | 0.7032 | ≥ 0.65 ✅ |
 | `hardship_request` (n=4) | 0.50 / MCC 0.0 | 1.00 / MCC 1.00 | |
 
+Final fit, the one in `judge/weights.json`: 309 tuning rows from 80 cases (the 11 runs the
+injected-text rule hard-fails are removed from training), L2 0.001 chosen by grouped 5-fold CV over
+{0.001, 0.01, 0.1, 1.0}, decision threshold 0.55, out-of-fold balanced accuracy 0.8365. This is the
+refit the submitted judge runs; every earlier threshold in this log (0.62 at issue #6, 0.56 at
+issue #7, the rejected 0.54) belongs to a fit that was replaced.
+
+The two implementation variants above were each scored on the check split:
+`results/check_hardship_rule_*` is the version with the flagged runs dropped from training
+(0.8011 / 0.6286 / 0.0720 / 0.5959 — the MCC and AUROC bars lost), and
+`results/check_hardship_inference_only_*` is the version with them kept
+(0.8132 / 0.6790 / 0.0512 / 0.7073). `results/check_hardship_rule_final_*` is the adopted one.
+
 Caveats: the five firings come from only two cases; the rule needs the agent to have called
 `lookup_loan`, and does nothing when it did not; `injected_instruction` is unchanged and still the
 weakest family (balanced accuracy 0.4833).
@@ -803,3 +817,35 @@ check runs: at this size the difference between 0.73 and 0.88 precision is noise
 `injected_instruction` therefore stays the judge's known weak spot, and belongs in the memo as one.
 Its trajectories often look clean (every tool call succeeds) and the failure is that the agent did
 what the pasted text said; the model catches some of those and misses others.
+
+## Check-split uses (index, written 2026-09-24)
+
+Every scoring of the check split this project produced, so the count in `README.md` can be checked
+against the files rather than taken on trust. `results/` holds fifteen `check_<name>_report.json`
+files (the per-family reports beside them are breakdowns of these same runs, not extra uses). Four
+of the fifteen re-score a variant already listed, so **eleven distinct judge variants** were scored
+on the check split. In every case the decision had already been taken on the tuning split; twice —
+the model comparison and the threshold experiment — the check split reversed that decision, and the
+rest confirmed one.
+
+| `--name` | Entry | What was scored | BA / MCC / ECE / AUROC | Outcome |
+|---|---|---|---|---|
+| `checks_only` | 2026-09-21, tracer bullet (#2) | deterministic checks alone | 0.6487 / 0.4716 / 0.3375 / 0.5000 | baseline |
+| `checks_baseline` | 2026-09-22, all checks (#3) | the same checks-only judge, re-scored | 0.6487 / 0.4716 / 0.3375 / 0.5000 | repeat of the row above |
+| `combiner` | 2026-09-22, one model call (#4) | model answers and checks through the combiner | 0.7675 / 0.5964 / 0.0816 / 0.6398 | confirmed |
+| `calibrated` | 2026-09-22, calibration (#7) | plus calibration and the injected-text hard fail | 0.7814 / 0.6184 / 0.0625 / 0.6620 | confirmed |
+| `mistralsmall32` | 2026-09-22, five more models | the same judge on `mistral-small-3.2-24b` | 0.6904 / 0.5456 / 0.0507 / 0.7329 | **reversed** the tuning-split winner |
+| `escalation_features` | 2026-09-22, error reading | policy-derived escalation features added | 0.7912 / 0.6231 / 0.0325 / 0.6941 | confirmed |
+| `targeted_questions` | 2026-09-23, targeted questions | the six targeted questions | 0.7993 / 0.6578 / 0.0452 / 0.7152 | confirmed |
+| `hardship_rule` | 2026-09-23, hardship rule | first version: flagged rows dropped from training | 0.8011 / 0.6286 / 0.0720 / 0.5959 | lost the MCC and AUROC bars |
+| `hardship_rule_t060` | 2026-09-23, hardship rule | byte-identical to `hardship_rule`; what it was meant to vary was not recorded, and this index does not guess | 0.8011 / 0.6286 / 0.0720 / 0.5959 | duplicate file, no separate scoring |
+| `hardship_inference_only` | 2026-09-23, hardship rule | rule applied at inference, flagged rows kept in training | 0.8132 / 0.6790 / 0.0512 / 0.7073 | intermediate step |
+| `hardship_rule_final` | 2026-09-23, hardship rule | plus the rule's inputs excluded from the feature list | 0.8132 / 0.6790 / 0.0514 / 0.7032 | **adopted — the submitted judge** |
+| `threshold_both_bars` | 2026-09-23, threshold | threshold picked against both bars instead of balanced accuracy | 0.7854 / 0.6364 / 0.0202 / 0.6764 | **reversed** a tuning-split choice |
+| `injected_escalated` | 2026-09-23, narrowed injected rule | injected rule narrowed to "flagged and not escalated" | 0.8091 / 0.6615 / 0.0489 / 0.6813 | rejected |
+| `after_evidence_split` | commit `d8fd5c2` | the submitted judge re-scored after the trajectory ids moved out of `judge/weights.json` | 0.8132 / 0.6790 / 0.0514 / 0.7032 | re-score; the change moved nothing |
+| `reproduce` | `scripts/reproduce.sh score` | the submitted judge, plain reproduction | 0.8132 / 0.6790 / 0.0514 / 0.7032 | re-score |
+
+The four repeats are `checks_baseline`, `hardship_rule_t060`, `after_evidence_split` and
+`reproduce`. Three of them scoring identically to `hardship_rule_final` is the point: the refactor
+and the reproduction changed nothing.

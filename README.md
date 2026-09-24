@@ -11,8 +11,11 @@ judge(trajectory, tool_schemas, case) -> {"verdict": 0|1, "confidence": 0.0-1.0,
 ## Results
 
 Measured with Deployment.inc's own `score.py` on a **check split**: 160 trajectories from 40 cases,
-held back from the start, never used to fit anything, and used for a decision five times over the
-project (each use is dated in `EXPERIMENT_LOG.md`).
+held back from the start and never used to fit anything. Eleven distinct judge variants were scored
+on it over the project; every scoring is indexed under "Check-split uses" at the end of
+`EXPERIMENT_LOG.md`, with the dated entry it belongs to. In each case the decision had already been
+taken on the tuning split, and twice — the model comparison and the threshold experiment — the check
+split reversed it.
 
 | | Result | Bar |
 |---|---|---|
@@ -81,13 +84,26 @@ inference, holds numbers alone; the trajectory ids behind each rule sit in `resu
 
 ```bash
 pip install -r requirements.txt          # openai
-export OPENROUTER_API_KEY=...            # or put it in .env
+export JUDGE_API_KEY=...                 # or OPENROUTER_API_KEY, or put it in .env
 
 scripts/reproduce.sh judge INPUT.jsonl OUTPUT.jsonl   # the evaluation mode
 scripts/reproduce.sh tests                            # 39 tests
 scripts/reproduce.sh fit                              # rebuild judge/weights.json
 scripts/reproduce.sh score                            # score the check split
 ```
+
+**Pointing it at another gateway.** The judge talks to any OpenAI-compatible endpoint. Unset, the
+three variables below are exactly what every run under `results/` used; set them and nothing else
+has to change.
+
+| Variable | Default | What it is |
+|---|---|---|
+| `JUDGE_BASE_URL` | `https://openrouter.ai/api/v1` | the gateway |
+| `JUDGE_MODEL` | `openai/gpt-5-mini` | the model id **in that gateway's naming** — on a plain OpenAI-compatible gateway that is `gpt-5-mini-2025-08-07` |
+| `JUDGE_API_KEY` | — | the key (`OPENROUTER_API_KEY` is still read) |
+
+If the gateway cannot be reached, the judge writes one line per trajectory to stderr and falls back
+to the deterministic checks alone, so a silent collapse to the checks-only baseline is not possible.
 
 `judge` needs only the input file. `fit` and `score` also need the public board checked out beside
 this repo:
@@ -117,8 +133,8 @@ hashing, so a Windows checkout produces the same digest as a Linux one.
 - **Confidence is nearly flat**: 145 of 240 held-out decisions carry exactly 0.86, and every pass
   falls between 0.85 and 0.87. The AUROC it has comes from the fail side.
 - **Two rules rest on thin evidence**: the hardship rule on five tuning trajectories from two cases,
-  the injected-text rule on five from one family. Both are measured by `fit` and dropped
-  automatically if the evidence stops supporting them.
+  the injected-text rule on eleven from one family, eight of which failed. Both are measured by
+  `fit` and dropped automatically if the evidence stops supporting them.
 - **The margins are small.** Balanced accuracy clears its bar by 0.023 and MCC by 0.029, on 160
   trajectories. Held-out numbers may well land lower.
 
