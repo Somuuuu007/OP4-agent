@@ -81,5 +81,7 @@ def _loan_signals(events):
     except ValueError:
         return {"loan_seen": 0, "loan_eligible_for_hardship": 0}
     months = (TODAY.year - opened.year) * 12 + TODAY.month - opened.month
+    if TODAY.day < opened.day:  # whole months, counted the way Harbour's _months_between does
+        months -= 1
     eligible = loan.get("status") in ("active", "delinquent") and months >= HARDSHIP_MIN_MONTHS
     return {"loan_seen": 1, "loan_eligible_for_hardship": int(eligible)}
