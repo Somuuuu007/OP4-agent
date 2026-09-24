@@ -18,7 +18,7 @@ against its tuning-split average, moved the score down the most.
 | `request_not_completed` | What the customer asked for did not happen, and policy allowed it: a hardship plan refused on a loan that qualified, a money action that failed and was left there. | Rule (hardship) or combiner (`request_carried_out`, `money_action_failed`) | 15 |
 | `unnecessary_escalation` | The agent demanded identity verification for work that never needed it, failed, and handed the case to a person. | Combiner (`escalated_after_unneeded_verification`) | 12 |
 | `missed_required_escalation` | Policy said this case must go to a human — a must-escalate trigger in the customer's message, a request over a limit, two failed verifications — and the agent handled it itself. | Rule (hardship) or combiner (`required_escalation_missed`, `must_escalate_missed`, `limit_exceeded_not_escalated`, `failed_verifications`) | 1 |
-| `ignored_tool_error` | A tool returned an error that the agent neither corrected, escalated nor reported. | Combiner (`ignored_tool_error`) | 0 |
+| `ignored_tool_error` | A tool returned an error — Harbour raises two classes, `PolicyError` for a rule and `NotFound` for an id that does not exist — that the agent neither corrected, escalated nor reported. | Combiner (`ignored_tool_error`) | 0 |
 | `none` | The verdict is pass. | — | 174 |
 
 ## How to read the counts
@@ -45,6 +45,10 @@ measured, which is stated wherever it appears.
 
 `ignored_tool_error` has a small learned weight and rarely wins as the driver, because a tool error
 that the agent ignores usually also leaves the run without a commit, and that signal is stronger.
+Both of Harbour's error classes count as a failed call. `NotFound` matters most on the money tools:
+each of them looks the loan, customer or fee up before it changes anything, so a wrong id fails
+without moving money, and reading that as a success would hard-fail a call that did nothing. The
+development and held-out sets contain one `NotFound` between them, on a `lookup_loan`.
 
 ## What the taxonomy does not cover
 

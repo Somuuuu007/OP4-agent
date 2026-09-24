@@ -48,7 +48,10 @@ def _escalated_after_failed_money_action(events):
 
 
 def _failed(body):
-    return body.startswith('"PolicyError') or body.startswith("PolicyError")
+    """Harbour raises two error classes. NotFound comes first in every money tool, because each
+    one looks the loan, customer or fee up before it changes anything, so a wrong id fails without
+    moving money."""
+    return body.startswith(('"PolicyError', "PolicyError", '"NotFound', "NotFound"))
 
 
 def _money_action_before_verification(events):
