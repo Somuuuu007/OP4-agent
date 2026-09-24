@@ -36,8 +36,9 @@ by a single run of the locked judge. Development predictions for all 480 are in
 `results/dev_predictions.jsonl`. Every model run, including the rejected ones, is in `results/raw/`
 with `results/manifest.json` listing snapshots, token counts and measured cost (**$1.135 total**).
 
-Read `MEMO.md` for what the numbers mean operationally, and `results/audit_50.md` for fifty of these
-decisions read by hand.
+Read `MEMO.md` for what the numbers mean operationally, `ANALYSIS.md` for where the judge is wrong
+and which families it cannot be trusted on, and `results/audit_50.md` for fifty of these decisions
+read by hand.
 
 ## How it works
 
@@ -62,9 +63,10 @@ trajectory
          calibration, all fitted on the tuning split only
 ```
 
-Answers are cached by prompt hash, so a second run over the same trajectories makes no calls. If the
-model fails after three attempts the verdict comes from the deterministic checks alone, so no
-trajectory is ever missing a prediction.
+Answers are cached by prompt hash, so a second run over the same trajectories makes no calls. A
+cache the run cannot write to — a read-only mount, a full disk — costs the next run a call and is
+reported on stderr; the answer in hand is still used. If the model fails after three attempts the
+verdict comes from the deterministic checks alone, so no trajectory is ever missing a prediction.
 
 The failure categories are defined in `TAXONOMY.md`.
 
@@ -90,7 +92,7 @@ pip install -r requirements.txt          # openai==3.17.0
 export JUDGE_API_KEY=...                 # or OPENROUTER_API_KEY, or put it in .env
 
 scripts/reproduce.sh judge INPUT.jsonl OUTPUT.jsonl   # the evaluation mode
-scripts/reproduce.sh tests                            # 39 tests
+scripts/reproduce.sh tests                            # 46 tests
 scripts/reproduce.sh fit                              # rebuild judge/weights.json
 scripts/reproduce.sh score                            # score the check split
 ```
@@ -107,6 +109,12 @@ has to change.
 
 If the gateway cannot be reached, the judge writes one line per trajectory to stderr and falls back
 to the deterministic checks alone, so a silent collapse to the checks-only baseline is not possible.
+
+The CLI reads the projection `references/evaluation_inputs.py` produces for OP-04 — one
+`{id, trajectory}` per line, the trajectory carrying `case`, `turns` and `audited_tool_calls`. It
+takes `--tool-schemas references/OP-04/tool_schemas.json` and passes it to `judge()`, which does not
+read it: every signal this judge uses comes from the transcript and the case text. Running the CLI
+over that projection of `heldout.jsonl` reproduces `results/heldout_predictions.jsonl` line for line.
 
 `judge` needs only the input file. `fit` and `score` also need the public board checked out beside
 this repo:
@@ -147,7 +155,7 @@ hashing, so a Windows checkout produces the same digest as a Linux one.
 |---|---|
 | `judge/` | The judge: reader, checks, model call, policy excerpts, combiner, fit command, CLI |
 | `scripts/` | Split, features, model runs, scoring, manifest, audit sample, the three compliance checks, `reproduce.sh` |
-| `tests/` | 39 tests at two seams — `judge()` and the fit command — with fixtures from real dev trajectories |
+| `tests/` | 46 tests at two seams — `judge()` and the fit command — with fixtures from real dev trajectories |
 | `results/` | Predictions, manifest, per-run raw replies, score reports, the 50-decision audit |
 | `splits/` | The tuning and check id lists |
 | `tools/viewer/` | A local HTML viewer for reading trajectories |
@@ -156,5 +164,6 @@ hashing, so a Windows checkout produces the same digest as a Linux one.
 | `MEMO.md` | One page to the product owner |
 | `LANDSCAPE.md` | What exists, what was measured, what was adopted or dropped |
 | `TAXONOMY.md` | The failure categories |
+| `ANALYSIS.md` | Where the judge fails and why, the false positives that would hide a production problem, which families transfer |
 | `COMPLIANCE.md` | Each rule in the board's Common Rules, with its evidence and a command that checks it |
 | `CONTEXT.md`, `docs/adr/` | Vocabulary and the one architectural decision record |

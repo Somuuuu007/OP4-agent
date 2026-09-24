@@ -239,3 +239,18 @@ def test_hardship_plan_applied_on_an_eligible_loan_is_not_failed_by_that_rule(tm
     result = judge(trajectory, [], trajectory["case"], client=client, cache_dir=tmp_path, weights=HARDSHIP_WEIGHTS)
 
     assert result["verdict"] == 1
+
+
+def test_a_cache_that_cannot_be_written_does_not_lose_the_answer(tmp_path, capsys):
+    # EVALUATION_PROTOCOL.md runs the hidden set with read-only fixtures. A cache write that
+    # fails after a paid call must not throw the answer away and stop the run.
+    blocked = tmp_path / "not-a-directory"
+    blocked.write_text("this is a file", encoding="utf-8")
+    trajectory = load_trajectory()
+    client = FakeClient(json.dumps(ANSWERS))
+
+    answers = ask_model(trajectory, trajectory["case"], client=client, cache_dir=blocked / "cache")
+
+    assert answers == ANSWERS
+    assert client.calls == 1
+    assert "cache" in capsys.readouterr().err

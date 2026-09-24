@@ -14,6 +14,9 @@ def main():
     parser.add_argument("--model", default=None, help="OpenRouter model id (default: judge.openrouter.MODEL)")
     parser.add_argument("--reasoning", default=None, help="reasoning effort (default: judge.openrouter.REASONING_EFFORT)")
     parser.add_argument("--weights", default=None, help="weights JSON (default: judge/weights.json)")
+    parser.add_argument("--tool-schemas", default=None,
+                        help="references/OP-04/tool_schemas.json; accepted and passed to judge(), "
+                             "which does not read it")
     args = parser.parse_args()
 
     client = None
@@ -25,6 +28,10 @@ def main():
     if args.weights:
         with open(args.weights, encoding="utf-8") as f:
             weights = json.load(f)
+    tool_schemas = []
+    if args.tool_schemas:
+        with open(args.tool_schemas, encoding="utf-8") as f:
+            tool_schemas = json.load(f)
 
     with open(args.input, encoding="utf-8") as src, open(args.output, "w", encoding="utf-8", newline="\n") as out:
         for line in src:
@@ -32,7 +39,7 @@ def main():
                 continue
             row = json.loads(line)
             trajectory = row["trajectory"]
-            result = judge(trajectory, tool_schemas=[], case=trajectory["case"],
+            result = judge(trajectory, tool_schemas=tool_schemas, case=trajectory["case"],
                            client=client, cache_dir=args.cache_dir, weights=weights)
             out.write(json.dumps({"id": row["id"], **result}) + "\n")
 

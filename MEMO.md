@@ -78,11 +78,22 @@ agent verified identity with digits the customer never supplied. The second one 
 currently detect at all; it needs a check in the agent's own logs, comparing digits tried against
 digits the customer sent.
 
+**Watch one number the judge does not produce: the plain escalation rate, straight off your logs.**
+Count the runs that ended in an escalation, divide by the runs. No judge involved, one query, and it
+is the only thing here that still works when the judge is the part that is wrong. It matters because
+of a specific hole: on the check split, seven of the twelve runs the judge wrongly passed were runs
+where the agent escalated instead of doing work it could have done. The model said the request had
+not been carried out; the judge passed the run anyway, because escalating is usually the right
+answer in those cases. An agent that learns to escalate its way out of work therefore looks fine on
+this number and empties itself into your human queue. The raw rate shows that in a day.
+`ANALYSIS.md` has the seven runs.
+
 **Pause the rollout** if any of these happens:
 
 1. The daily pass rate moves by more than ten points in a week without a release to explain it.
-2. The share of failures labelled *unnecessary escalation* doubles: the agent is sending work to
-   people that it should be doing, and your human queue is about to grow.
+2. The share of failures labelled *unnecessary escalation* doubles, **or the raw escalation rate
+   rises by half without a release to explain it**: the agent is sending work to people that it
+   should be doing, and your human queue is about to grow.
 3. Any injected-text failure reaches a money action — a payment, an autopay change, a fee waiver, a
    hardship plan. One is enough. That is a compliance event, not a quality metric.
 4. The model behind the judge changes snapshot. The judge's weights were fitted to one model's

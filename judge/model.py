@@ -2,6 +2,7 @@
 import hashlib
 import json
 import re
+import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -73,8 +74,13 @@ def ask_model(trajectory, case, client, cache_dir):
         "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "reply": reply,
     }
-    cache_file.parent.mkdir(parents=True, exist_ok=True)
-    cache_file.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    try:
+        cache_file.parent.mkdir(parents=True, exist_ok=True)
+        cache_file.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    except OSError as error:
+        # The call is already paid for and the answer is in hand. A cache the run cannot write to
+        # (a read-only mount, a full disk) costs the next run a call; it must not cost this one.
+        print(f"judge: cache write failed for {cache_file}: {error}", file=sys.stderr)
     return answers
 
 

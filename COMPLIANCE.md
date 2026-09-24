@@ -121,7 +121,7 @@ Development spend on coding agents is not counted here; the board makes disclosi
 | `DECISIONS.md` | three decisions, each with what would reverse it |
 | `LANDSCAPE.md` | measured against assessed, kept against dropped |
 | `MEMO.md` | one page to the product owner |
-| Known failure modes and limitations | README "Known limitations"; `TAXONOMY.md` "What the taxonomy does not cover" |
+| Known failure modes and limitations | `ANALYSIS.md`; README "Known limitations"; `TAXONOMY.md` "What the taxonomy does not cover" |
 
 ## Submission conditions
 
@@ -131,7 +131,7 @@ issue, discussion or pull request. The issues used to plan this work live in the
 
 ## Tests and reproduction at this commit
 
-`scripts/reproduce.sh tests` runs 44 tests at two seams, `judge()` and the fit command.
+`scripts/reproduce.sh tests` runs 46 tests at two seams, `judge()` and the fit command.
 `scripts/reproduce.sh fit` reproduces `judge/weights.json` byte-for-byte and
 `scripts/reproduce.sh score` reproduces the check-split report, both from the cached replies with no
 network call.

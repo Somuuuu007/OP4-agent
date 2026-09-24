@@ -213,3 +213,21 @@ def test_a_money_tool_that_returns_notfound_did_not_move_any_money():
     assert result["category"] != "money_action_before_verification"
     # The checks-only path names a money action that failed and was left there.
     assert result["category"] == "request_not_completed"
+
+
+def test_the_cli_accepts_the_tool_schemas_file_the_problem_supplies(tmp_path):
+    # The judge does not read them, but the interface the problem statement names is
+    # judge(trajectory, tool_schemas, case), and the reviewer has a tool_schemas.json to hand.
+    schemas = tmp_path / "tool_schemas.json"
+    schemas.write_text(json.dumps([{"name": "lookup_loan", "parameters": {}}]), encoding="utf-8")
+    output_path = tmp_path / "predictions.jsonl"
+
+    completed = subprocess.run(
+        [sys.executable, "-m", "judge", "--input", str(FIXTURES / "c_0088_gpt5mini.jsonl"),
+         "--output", str(output_path), "--tool-schemas", str(schemas)],
+        capture_output=True, text=True,
+    )
+
+    assert completed.returncode == 0, completed.stderr
+    predictions = [json.loads(line) for line in output_path.read_text(encoding="utf-8").splitlines()]
+    assert len(predictions) == 2
